@@ -10,6 +10,7 @@
         android:layout_width="match_parent"
         android:layout_height="?attr/actionBarSize"
         app:navigationIcon="@android:drawable/ic_menu_revert"
+        app:navigationContentDescription="Kembali"
         app:title="Pengaturan" />
 
     <ScrollView

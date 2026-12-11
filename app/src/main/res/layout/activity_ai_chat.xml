@@ -13,6 +13,7 @@
         app:title="AI Chat"
         app:titleTextColor="#F8FAFC"
         app:navigationIcon="@android:drawable/ic_menu_revert"
+        app:navigationContentDescription="Kembali"
         app:layout_constraintTop_toTopOf="parent" />
 
     <LinearLayout
@@ -81,6 +82,7 @@
             android:layout_marginStart="8dp"
             android:background="@drawable/bg_btn_kirim"
             android:src="@android:drawable/ic_menu_send"
+            android:contentDescription="Kirim pesan"
             app:tint="#FFFFFF"
             android:contentDescription="Kirim pesan" />
     </LinearLayout>

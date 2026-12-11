@@ -46,14 +46,13 @@ class QuranPlayerActivity : AppCompatActivity() {
             findViewById<Button>(R.id.btnNextSurah).visibility = android.view.View.GONE
             findViewById<Button>(R.id.btnPrevJuz).visibility = android.view.View.VISIBLE
             findViewById<Button>(R.id.btnNextJuz).visibility = android.view.View.VISIBLE
-            findViewById<Button>(R.id.btnPrevAyatJuz).visibility = android.view.View.VISIBLE
-            findViewById<Button>(R.id.btnNextAyatJuz).visibility = android.view.View.VISIBLE
         } else {
             findViewById<Button>(R.id.btnPrevJuz).visibility = android.view.View.GONE
             findViewById<Button>(R.id.btnNextJuz).visibility = android.view.View.GONE
-            findViewById<Button>(R.id.btnPrevAyatJuz).visibility = android.view.View.GONE
-            findViewById<Button>(R.id.btnNextAyatJuz).visibility = android.view.View.GONE
         }
+        // Tombol ayat sebelumnya/berikutnya selalu tampil di semua mode.
+        findViewById<Button>(R.id.btnPrevAyatJuz).visibility = android.view.View.VISIBLE
+        findViewById<Button>(R.id.btnNextAyatJuz).visibility = android.view.View.VISIBLE
 
         val serviceIntent = Intent(this, MusicService::class.java).apply {
             putExtra("MODE", mode)
@@ -63,20 +62,27 @@ class QuranPlayerActivity : AppCompatActivity() {
         startService(serviceIntent)
         isPlaying = true
 
+        btnPlayPause.contentDescription = "Jeda"
         btnPlayPause.setOnClickListener {
             if (isPlaying) {
                 startService(Intent(this, MusicService::class.java).apply { action = "PAUSE" })
                 btnPlayPause.text = "PUTAR"
+                btnPlayPause.contentDescription = "Putar"
                 isPlaying = false
             } else {
                 startService(Intent(this, MusicService::class.java).apply { action = "RESUME" })
                 btnPlayPause.text = "JEDA"
+                btnPlayPause.contentDescription = "Jeda"
                 isPlaying = true
             }
         }
 
         findViewById<Button>(R.id.btnNextAyatJuz).setOnClickListener { startService(Intent(this, MusicService::class.java).apply { action = "NEXT" }) }
         findViewById<Button>(R.id.btnPrevAyatJuz).setOnClickListener { startService(Intent(this, MusicService::class.java).apply { action = "PREV" }) }
+        findViewById<Button>(R.id.btnNextSurah).setOnClickListener { startService(Intent(this, MusicService::class.java).apply { action = "NEXT" }) }
+        findViewById<Button>(R.id.btnPrevSurah).setOnClickListener { startService(Intent(this, MusicService::class.java).apply { action = "PREV" }) }
+        findViewById<Button>(R.id.btnNextJuz).setOnClickListener { startService(Intent(this, MusicService::class.java).apply { action = "NEXT" }) }
+        findViewById<Button>(R.id.btnPrevJuz).setOnClickListener { startService(Intent(this, MusicService::class.java).apply { action = "PREV" }) }
     }
 
     override fun onStart() {

@@ -34,6 +34,7 @@
                 android:layout_width="48dp"
                 android:layout_height="48dp"
                 android:src="@android:drawable/ic_menu_delete"
+                android:contentDescription="Hapus bagian lirik"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 app:tint="#EF4444" />
         </LinearLayout>

@@ -13,6 +13,7 @@
         app:title="Ketentuan &amp; Privasi"
         app:titleTextColor="#F8FAFC"
         app:navigationIcon="@android:drawable/ic_menu_revert"
+        app:navigationContentDescription="Kembali"
         app:layout_constraintTop_toTopOf="parent" />
 
     <ScrollView
