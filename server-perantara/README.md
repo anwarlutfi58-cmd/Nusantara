@@ -36,19 +36,35 @@ folder ini.
 ## Cara memasang
 
 1. Buat akun di https://dash.cloudflare.com/sign-up lalu verifikasi email.
-2. Pasang Wrangler: `npm install -g wrangler`, lalu `wrangler login`.
+   Email dan kata sandi diisi pemilik akun sendiri lewat kartu aman,
+   tidak pernah lewat chat.
+2. Dari folder ini pasang Wrangler lalu masuk dengan OAuth browser
+   (persetujuan di browser, tidak perlu membuat API token):
+   `npm install`, lalu `npx wrangler login`, periksa `npx wrangler whoami`.
 3. Buat penyimpanan ingatan:
-   `wrangler kv namespace create INGATAN`
+   `npx wrangler kv namespace create INGATAN`
    Salin `id` yang diberikan ke `wrangler.toml` (ganti `GANTI_DENGAN_ID_KV`).
-4. Masukkan rahasia server (diketik sendiri, tidak lewat chat):
-   `wrangler secret put TG_BOT_TOKEN`
-   `wrangler secret put KUNCI_APLIKASI` lalu isi `nusantara-ai-pla`
-5. Terbitkan: `wrangler deploy`
+   Id KV bukan rahasia dan boleh di-commit.
+4. Terbitkan dulu: `npx wrangler deploy`
+   Pada deploy pertama Cloudflare meminta memilih subdomain workers.dev.
    Alamat server berbentuk `https://nusantara-musik.<subdomain>.workers.dev`.
-6. Di aplikasi Nusantara AI: Pengaturan -> Token Bot Telegram,
-   tempel alamat server itu di kotak "Alamat server perantara",
-   ketuk "Simpan Server". Sesudah itu Musik Karya Saya mengambil
-   lagu lewat server; token manual tidak perlu diisi lagi.
+5. Masukkan rahasia server (diketik sendiri oleh pemilik token pada
+   prompt Wrangler, tidak lewat chat, log, atau repo):
+   `npx wrangler secret put TG_BOT_TOKEN`
+   `npx wrangler secret put KUNCI_APLIKASI` lalu isi `nusantara-ai-pla`
+   Sesudah secret terpasang, deploy sekali lagi: `npx wrangler deploy`.
+6. Uji: kirim satu lagu dan satu tautan Google Drive ke bot, lalu
+   `GET <alamat-server>/lagu` dengan header `X-Kunci-Aplikasi: nusantara-ai-pla`
+   harus memuat lagu itu; berkasnya bisa diunduh lewat `/berkas`.
+7. Di aplikasi Nusantara AI versi yang sedang beredar: Pengaturan ->
+   Token Bot Telegram, tempel alamat server itu di kotak
+   "Alamat server perantara", ketuk "Simpan Server". Pada versi
+   berikutnya alamat server ini dijadikan alamat bawaan di aplikasi
+   (alamat server bukan rahasia), kotak pengaturan tetap bisa
+   menimpanya, dan token manual tetap ada sebagai cadangan.
+   Sesudah server jalan, jangan mengambil pesan bot yang sama dengan
+   token manual dari tempat lain: dua pengambil getUpdates untuk bot
+   yang sama akan saling berebut pesan.
 
 Catatan keamanan: token bot lama pernah tertanam di kode dan zip
 yang terpublikasi di repo publik, jadi sebaiknya token diganti dulu
