@@ -12,7 +12,10 @@ import com.google.android.material.appbar.MaterialToolbar
 
 class AudioQuranActivity : AppCompatActivity() {
 
-    private var qoriTerpilih: QoriData = DataQori.QORI_AYAT_ONLY[0]
+    // Audio MP3 Quran logikanya per SURAT penuh, berbeda dengan menu
+    // Al-Qur'an yang teks + audio per ayat. Daftar qari di sini hanya
+    // qari yang berkas per suratnya ada (termasuk Khalifa Al-Tunaiji).
+    private var qoriTerpilih: QoriData = DataQori.QORI_SURAT_ONLY[0]
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -25,7 +28,7 @@ class AudioQuranActivity : AppCompatActivity() {
         val rvAudioSurah = findViewById<RecyclerView>(R.id.rvAudioSurah)
         rvAudioSurah.layoutManager = LinearLayoutManager(this)
 
-        val listQori = DataQori.QORI_AYAT_ONLY
+        val listQori = DataQori.QORI_SURAT_ONLY
         val namaQori = listQori.map { it.nama }
         spinnerQori.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, namaQori)
 
@@ -43,7 +46,7 @@ class AudioQuranActivity : AppCompatActivity() {
         
         val adapterSurah = AdapterAudioSurah(daftarSurah) { surah ->
             val intent = Intent(this, QuranPlayerActivity::class.java)
-            intent.putExtra("JUDUL", "Quran: ${surah.nama} (${qoriTerpilih.nama})")
+            intent.putExtra("JUDUL", "${surah.nama} (Full Surat) - ${qoriTerpilih.nama}")
             intent.putExtra("MODE", "FULL") // Menggunakan mode FULL (Per Surah)
             intent.putExtra("QORI_ID", qoriTerpilih.id)
             intent.putExtra("START_INDEX", surah.nomor)

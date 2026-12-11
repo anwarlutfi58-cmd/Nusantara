@@ -90,7 +90,9 @@ jobs:
           body: |
             Nusantara AI v${{ env.VERSI }}
 
-            Perbaikan qari Syaikh Khalifa Al-Tunaiji: alamat audio per ayat
-            dibetulkan (sebelumnya salah nama folder sehingga tidak keluar suara).
-            Beberapa qari lain yang alamatnya salah juga dibetulkan.
+            Nusantara AI update kali ini: Musik Karya Saya mengingat lagu-lagu
+            lama yang pernah masuk, jadi tidak perlu kirim ulang lewat Telegram
+            walaupun pesan bot sudah banyak. Qari Syaikh Khalifa Al-Tunaiji kini
+            ada juga di mode surat dan Audio MP3 Quran memutar per surat penuh.
+            Server perantara token bot disiapkan di folder server-perantara.
           files: Nusantara-AI-v${{ env.VERSI }}.apk

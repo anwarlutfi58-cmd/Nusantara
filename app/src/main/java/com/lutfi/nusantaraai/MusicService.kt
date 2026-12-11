@@ -157,7 +157,10 @@ class MusicService : Service() {
                     }
                 }
                 "FULL" -> {
+                    // Audio MP3 Quran / Putar Full Surat: satu berkas satu
+                    // surat penuh, lanjut surat berikutnya. Bukan per ayat.
                     val suratQori = DataQori.QORI_SURAT_ONLY.find { it.id == qoriId }
+                        ?: DataQori.QORI_AYAT_ONLY.find { it.id == qoriId && it.linkPerSurat != null }
                     if (suratQori != null) {
                         for (s in 1..114) {
                             val info = listSurah[s - 1]
@@ -260,6 +263,12 @@ class MusicService : Service() {
                 var urlAudio = currentUrl
                 if (urlAudio.startsWith("telegram:")) {
                     val fileId = urlAudio.replace("telegram:", "")
+                    val lewatServer = ServerPerantara.urlBerkas(this@MusicService, fileId)
+                    if (lewatServer != null) {
+                        // Server perantara memegang token bot; aplikasi
+                        // mengunduh berkas lagunya dari server.
+                        urlAudio = lewatServer
+                    } else {
                     val req = Request.Builder().url("https://api.telegram.org/bot$TG_TOKEN/getFile?file_id=$fileId").build()
                     val res = client.newCall(req).execute()
                     val body = res.body?.string() ?: ""
@@ -267,6 +276,7 @@ class MusicService : Service() {
                     if (json.getBoolean("ok")) {
                         val filePath = json.getJSONObject("result").getString("file_path")
                         urlAudio = "https://api.telegram.org/file/bot$TG_TOKEN/$filePath"
+                    }
                     }
                 } else if (DriveLink.isDriveLink(urlAudio)) {
                     urlAudio = DriveLink.downloadUrl(urlAudio) ?: urlAudio

@@ -50,9 +50,12 @@ class QuranPlayerActivity : AppCompatActivity() {
             findViewById<Button>(R.id.btnPrevJuz).visibility = android.view.View.GONE
             findViewById<Button>(R.id.btnNextJuz).visibility = android.view.View.GONE
         }
-        // Tombol ayat sebelumnya/berikutnya selalu tampil di semua mode.
-        findViewById<Button>(R.id.btnPrevAyatJuz).visibility = android.view.View.VISIBLE
-        findViewById<Button>(R.id.btnNextAyatJuz).visibility = android.view.View.VISIBLE
+        // Tombol ayat hanya untuk mode per ayat/juz. Mode FULL (Audio MP3
+        // Quran) memutar satu berkas satu surat penuh, jadi yang tampil
+        // tombol Surat Sebelumnya/Berikutnya, bukan tombol ayat.
+        val ayatTampil = if (mode == "FULL") android.view.View.GONE else android.view.View.VISIBLE
+        findViewById<Button>(R.id.btnPrevAyatJuz).visibility = ayatTampil
+        findViewById<Button>(R.id.btnNextAyatJuz).visibility = ayatTampil
 
         val serviceIntent = Intent(this, MusicService::class.java).apply {
             putExtra("MODE", mode)

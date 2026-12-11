@@ -17,7 +17,9 @@ class PengaturanTelegramActivity : AppCompatActivity() {
         val tvStatus = findViewById<TextView>(R.id.tvStatusToken)
         val etToken = findViewById<EditText>(R.id.etTokenBot)
         fun perbaruiStatus() {
-            tvStatus.text = if (TokenTelegram.sudahDiisi(this))
+            tvStatus.text = if (ServerPerantara.sudahDiisi(this))
+                "Server perantara sudah diisi. Musik Karya Saya mengambil lagu lewat server, token tidak perlu diisi."
+            else if (TokenTelegram.sudahDiisi(this))
                 "Token bot sudah tersimpan. Kirim lagu ke bot, lalu buka Musik Karya Saya."
             else
                 "Token bot belum diisi. Musik Karya Saya belum bisa mengambil lagu dari bot."
@@ -33,6 +35,18 @@ class PengaturanTelegramActivity : AppCompatActivity() {
                 perbaruiStatus()
                 Toast.makeText(this, "Token bot tersimpan", Toast.LENGTH_LONG).show()
             }
+        }
+        val etServer = findViewById<EditText>(R.id.etServerPerantara)
+        etServer.setText(ServerPerantara.url(this))
+        findViewById<Button>(R.id.btnSimpanServer).setOnClickListener {
+            val alamat = etServer.text.toString().trim()
+            ServerPerantara.simpan(this, alamat)
+            Toast.makeText(
+                this,
+                if (alamat.isBlank()) "Alamat server perantara dikosongkan, kembali memakai token manual"
+                else "Alamat server perantara tersimpan. Musik Karya Saya mengambil lagu lewat server.",
+                Toast.LENGTH_LONG
+            ).show()
         }
         findViewById<Button>(R.id.btnHapusToken).setOnClickListener {
             TokenTelegram.hapus(this)

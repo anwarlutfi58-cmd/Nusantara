@@ -1,0 +1,20 @@
+# Server perantara Musik Karya Saya (Cloudflare Workers, paket gratis).
+# Petunjuk pasang lengkap ada di README.md folder ini.
+name = "nusantara-musik"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+# Ambil pesan bot tiap 30 menit supaya lagu tidak kedaluwarsa di Telegram.
+[triggers]
+crons = ["*/30 * * * *"]
+
+# Ingatan daftar lagu + offset bot. Ganti id dengan id KV namespace
+# yang dibuat saat pemasangan (lihat README.md).
+[[kv_namespaces]]
+binding = "INGATAN"
+id = "GANTI_DENGAN_ID_KV"
+
+# Rahasia TIDAK ditulis di berkas ini. Pasang lewat:
+#   wrangler secret put TG_BOT_TOKEN
+#   wrangler secret put KUNCI_APLIKASI   (isi: nusantara-ai-pla)

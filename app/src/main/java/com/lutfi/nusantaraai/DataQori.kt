@@ -20,12 +20,15 @@ object DataQori {
         QoriData("Idrees_Abkar_full", "Syaikh Idrees Abkar", "https://cdn.mp3quran.net/audio/idrees-abkar/r1/", "https://cdn.mp3quran.net/audio/idrees-abkar/r1/"),
         QoriData("Saleh_Al_Habdan_full", "Syaikh Saleh Al-Habdan", "https://cdn.mp3quran.net/audio/saleh-habdan/r1/", "https://cdn.mp3quran.net/audio/saleh-habdan/r1/"),
         QoriData("Dawood_Hamza_full", "Syaikh Dawood Hamza", "https://cdn.mp3quran.net/audio/dawood-hamza/r1/", "https://cdn.mp3quran.net/audio/dawood-hamza/r1/"),
-        QoriData("Hatem_Fareed_full", "Syaikh Hatem Fareed", "https://cdn.mp3quran.net/audio/hatem-waer/r1/", "https://cdn.mp3quran.net/audio/hatem-waer/r1/")
+        QoriData("Hatem_Fareed_full", "Syaikh Hatem Fareed", "https://cdn.mp3quran.net/audio/hatem-waer/r1/", "https://cdn.mp3quran.net/audio/hatem-waer/r1/"),
+        // Tunaiji per surat: mp3quran.net (pusat sama seperti qari full-surat lain,
+        // terverifikasi di daftar resmi mp3quran 12 Des 2026, 114 surat).
+        QoriData("khalefa_al_tunaiji_64kbps", "Syaikh Khalifa Al-Tunaiji", "https://everyayah.com/data/khalefa_al_tunaiji_64kbps/", "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/")
     )
 
     val QORI_AYAT_ONLY = listOf(
         QoriData("Alafasy_128kbps", "Syaikh Mishary Rashid Alafasy", "https://everyayah.com/data/Alafasy_128kbps/", "https://everyayah.com/data/Alafasy_128kbps/"),
-        QoriData("khalefa_al_tunaiji_64kbps", "Syaikh Khalifa Al-Tunaiji", "https://everyayah.com/data/khalefa_al_tunaiji_64kbps/", "https://everyayah.com/data/khalefa_al_tunaiji_64kbps/"),
+        QoriData("khalefa_al_tunaiji_64kbps", "Syaikh Khalifa Al-Tunaiji", "https://everyayah.com/data/khalefa_al_tunaiji_64kbps/", "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/"),
         QoriData("Abdul_Basit_Murattal_192kbps", "Syaikh Abdul Basit (Murattal)", "https://everyayah.com/data/Abdul_Basit_Murattal_192kbps/", "https://everyayah.com/data/Abdul_Basit_Murattal_192kbps/"),
         QoriData("Abdurrahmaan_As-Sudais_192kbps", "Syaikh Abdurrahman As-Sudais", "https://everyayah.com/data/Abdurrahmaan_As-Sudais_192kbps/", "https://everyayah.com/data/Abdurrahmaan_As-Sudais_192kbps/"),
         QoriData("Saood_ash-Shuraym_128kbps", "Syaikh Saud Asy-Syuraim", "https://everyayah.com/data/Saood_ash-Shuraym_128kbps/", "https://everyayah.com/data/Saood_ash-Shuraym_128kbps/"),

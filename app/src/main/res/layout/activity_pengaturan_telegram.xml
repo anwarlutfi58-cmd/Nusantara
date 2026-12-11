@@ -54,6 +54,33 @@
         android:text="Simpan Token"
         android:contentDescription="Simpan token bot Telegram" />
 
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="24dp"
+        android:text="Atau pakai server perantara: tempel alamat servernya di bawah ini, lalu ketuk Simpan Server. Dengan server, token bot dipegang server dan tidak perlu diisi di aplikasi."
+        android:textColor="#94A3B8"
+        android:textSize="14sp" />
+
+    <EditText
+        android:id="@+id/etServerPerantara"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:hint="Alamat server perantara"
+        android:contentDescription="Kotak isian alamat server perantara"
+        android:inputType="textUri"
+        android:textColor="#F8FAFC"
+        android:textColorHint="#94A3B8" />
+
+    <Button
+        android:id="@+id/btnSimpanServer"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="Simpan Server"
+        android:contentDescription="Simpan alamat server perantara" />
+
     <Button
         android:id="@+id/btnHapusToken"
         android:layout_width="match_parent"

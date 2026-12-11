@@ -63,7 +63,7 @@ class MusikActivity : AppCompatActivity() {
             rvAlbum.visibility = View.VISIBLE
 
             if (daftarAlbum.isEmpty()) {
-                tvLoading.text = "Belum ada album lagu. Pastikan Anda mengirim format: 'Album 1 | Judul | Link' ke Bot Telegram."
+                tvLoading.text = "Belum ada lagu yang diingat aplikasi. Kirim lagu atau tautan Google Drive ke bot Telegram, lalu buka menu ini lagi. Lagu yang sudah pernah masuk akan tetap diingat aplikasi."
                 tvLoading.visibility = View.VISIBLE
             } else {
                 val adapter = AdapterAlbum(daftarAlbum) { album ->

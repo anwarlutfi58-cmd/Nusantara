@@ -1,0 +1,103 @@
+package com.lutfi.nusantaraai
+
+import org.json.JSONArray
+import org.json.JSONObject
+
+/**
+ * Ingatan permanen daftar lagu Musik Karya Saya.
+ *
+ * Lagu yang pernah masuk disimpan sebagai JSON di SharedPreferences
+ * aplikasi ("cache_daftar_lagu"), jadi tetap ada sesudah aplikasi
+ * ditutup, sesudah diperbarui/ditimpa dari PLA Store, dan sesudah
+ * token bot diganti. Mengambil pesan bot baru hanya MENAMBAH lagu
+ * yang belum ada; lagu lama tidak pernah dihapus atau ditimpa.
+ * Format JSON sama dengan cache lama supaya data pengguna yang
+ * sudah ada tetap terbaca.
+ */
+object IngatanLagu {
+
+    /** Membaca JSON ingatan menjadi peta album -> daftar lagu. Toleran terhadap data rusak. */
+    fun baca(json: String?): LinkedHashMap<String, MutableList<ModelLagu>> {
+        val hasil = LinkedHashMap<String, MutableList<ModelLagu>>()
+        if (json.isNullOrBlank()) return hasil
+        try {
+            val array = JSONArray(json)
+            for (i in 0 until array.length()) {
+                val albumObj = array.optJSONObject(i) ?: continue
+                val namaAlbum = albumObj.optString("album").ifBlank { "Dari Telegram" }
+                val daftar = hasil.getOrPut(namaAlbum) { mutableListOf() }
+                val laguArray = albumObj.optJSONArray("lagu") ?: continue
+                for (j in 0 until laguArray.length()) {
+                    val laguObj = laguArray.optJSONObject(j) ?: continue
+                    val link = laguObj.optString("link")
+                    if (link.isBlank()) continue
+                    val lagu = ModelLagu(
+                        judul = laguObj.optString("judul").ifBlank { "Lagu dari Telegram" },
+                        link = link,
+                        tipe = laguObj.optString("tipe").ifBlank { "telegram" }
+                    )
+                    if (daftar.none { kunciIdentitas(it.link) == kunciIdentitas(lagu.link) }) {
+                        daftar.add(lagu)
+                    }
+                }
+            }
+        } catch (e: Exception) {
+            // JSON rusak tidak boleh menghapus ingatan yang masih bisa dibaca.
+            e.printStackTrace()
+        }
+        return hasil
+    }
+
+    /** Menulis peta album -> daftar lagu menjadi JSON untuk disimpan permanen. */
+    fun tulis(ingatan: Map<String, List<ModelLagu>>): String {
+        val array = JSONArray()
+        for ((namaAlbum, daftarLagu) in ingatan) {
+            val laguArray = JSONArray()
+            for (lagu in daftarLagu) {
+                laguArray.put(
+                    JSONObject()
+                        .put("judul", lagu.judul)
+                        .put("link", lagu.link)
+                        .put("tipe", lagu.tipe)
+                )
+            }
+            array.put(JSONObject().put("album", namaAlbum).put("lagu", laguArray))
+        }
+        return array.toString()
+    }
+
+    /**
+     * Menambah satu lagu ke ingatan. Mengembalikan true bila lagu baru
+     * benar-benar ditambahkan, false bila lagu yang sama sudah diingat
+     * (tidak berlipat ganda walaupun pesan bot diambil berkali-kali).
+     */
+    fun tambah(
+        ingatan: MutableMap<String, MutableList<ModelLagu>>,
+        album: String,
+        lagu: ModelLagu
+    ): Boolean {
+        val namaAlbum = album.ifBlank { "Dari Telegram" }
+        val daftar = ingatan.getOrPut(namaAlbum) { mutableListOf() }
+        val kunci = kunciIdentitas(lagu.link)
+        if (daftar.any { kunciIdentitas(it.link) == kunci }) return false
+        daftar.add(lagu)
+        return true
+    }
+
+    /**
+     * Identitas stabil sebuah lagu: ID berkas Google Drive bila tautan
+     * Drive (bentuk tautan apa pun untuk berkas yang sama dianggap lagu
+     * yang sama), selain itu link-nya sendiri (mis. "telegram:<file_id>"
+     * atau path berkas lokal hasil impor/bagikan).
+     */
+    fun kunciIdentitas(link: String): String {
+        val bersih = link.trim()
+        DriveLink.extractId(bersih)?.let { return "drive:$it" }
+        return bersih
+    }
+
+    /** Daftar album beserta jumlah lagunya, untuk layar Musik Karya Saya. */
+    fun daftarAlbum(ingatan: Map<String, List<ModelLagu>>): List<ModelAlbum> =
+        ingatan.filterValues { it.isNotEmpty() }
+            .map { (nama, daftar) -> ModelAlbum(nama, daftar.size) }
+}

@@ -94,22 +94,8 @@ class TerimaAudioActivity : AppCompatActivity() {
 
     private fun catatKeCache(judul: String, path: String) {
         val prefs = getSharedPreferences("AppSettings", MODE_PRIVATE)
-        val cache = JSONArray(prefs.getString("cache_daftar_lagu", "[]"))
-        var albumObj: JSONObject? = null
-        for (i in 0 until cache.length()) {
-            if (cache.getJSONObject(i).optString("album") == "Dari Telegram") {
-                albumObj = cache.getJSONObject(i); break
-            }
-        }
-        if (albumObj == null) {
-            albumObj = JSONObject().put("album", "Dari Telegram").put("lagu", JSONArray())
-            cache.put(albumObj)
-        }
-        val laguArr = albumObj!!.getJSONArray("lagu")
-        for (i in 0 until laguArr.length()) {
-            if (laguArr.getJSONObject(i).optString("link") == path) return
-        }
-        laguArr.put(JSONObject().put("judul", judul).put("link", path).put("tipe", "lokal"))
-        prefs.edit().putString("cache_daftar_lagu", cache.toString()).apply()
+        val ingatan = IngatanLagu.baca(prefs.getString("cache_daftar_lagu", "[]"))
+        IngatanLagu.tambah(ingatan, "Dari Telegram", ModelLagu(judul, path, "lokal"))
+        prefs.edit().putString("cache_daftar_lagu", IngatanLagu.tulis(ingatan)).commit()
     }
 }
