@@ -1,0 +1,14 @@
+{
+  "name": "nusantara-musik-server-perantara-netlify",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test server.test.mjs"
+  },
+  "dependencies": {
+    "@netlify/blobs": "^11.0.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

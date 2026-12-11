@@ -1,0 +1,14 @@
+# Server perantara Nusantara AI di Netlify.
+# Saat membuat project dari repo ini, isi Base directory:
+#   server-perantara-netlify
+# Publish directory dan Functions directory terbaca dari berkas ini.
+[build]
+  publish = "public"
+  command = "echo Server perantara Nusantara AI: tidak ada build, fungsi saja"
+  # Hanya deploy ulang bila folder ini berubah, supaya commit aplikasi
+  # Android tidak membakar kredit deploy produksi (15 kredit/deploy).
+  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF ."
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
