@@ -113,6 +113,19 @@ class MusicService : Service() {
             "PREV" -> playPrevTrack()
         }
 
+        val linkLagu = intent?.getStringExtra("LINK")
+        if (!linkLagu.isNullOrBlank()) {
+            val judul = intent.getStringExtra("JUDUL") ?: "Lagu"
+            val tipe = intent.getStringExtra("TIPE") ?: ""
+            val url = if (tipe == "telegram" && !linkLagu.startsWith("telegram:") &&
+                !linkLagu.startsWith("http")) "telegram:$linkLagu" else linkLagu
+            playlistUrls = arrayListOf(url)
+            playlistTitles = arrayListOf(judul)
+            currentIndex = 0
+            jumlahErrorBeruntun = 0
+            playCurrentTrack()
+        }
+
         val mode = intent?.getStringExtra("MODE")
         if (mode != null) {
             val qoriId = intent.getStringExtra("QORI_ID") ?: "Alafasy_128kbps"
@@ -262,7 +275,11 @@ class MusicService : Service() {
 
                 if (urlAudio.isNotEmpty()) {
                     mediaPlayer?.reset()
-                    mediaPlayer?.setDataSource(urlAudio)
+                    if (urlAudio.startsWith("content://") || urlAudio.startsWith("file://")) {
+                        mediaPlayer?.setDataSource(this@MusicService, android.net.Uri.parse(urlAudio))
+                    } else {
+                        mediaPlayer?.setDataSource(urlAudio)
+                    }
                     mediaPlayer?.prepareAsync()
                     mediaPlayer?.setOnPreparedListener {
                         jumlahErrorBeruntun = 0

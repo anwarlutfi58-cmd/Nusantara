@@ -20,7 +20,7 @@ class TelegramRepository(private val context: Context) {
     suspend fun ambilDaftarAlbum(): List<ModelAlbum> = withContext(Dispatchers.IO) {
         val listAlbum = mutableMapOf<String, Int>()
         try {
-            val request = Request.Builder().url("https://api.telegram.org/bot$TG_TOKEN/getUpdates").build()
+            val request = Request.Builder().url("https://api.telegram.org/bot$TG_TOKEN/getUpdates?limit=100").build()
             val response = client.newCall(request).execute()
             
             if (response.isSuccessful) {
@@ -46,44 +46,11 @@ class TelegramRepository(private val context: Context) {
                     tempCache[namaAlbum] = listLagu
                 }
 
-                // Parse data baru dari Telegram
+                // Parse data baru dari Telegram (audio dengan/tanpa caption diterima)
                 for (i in 0 until result.length()) {
-                    val update = result.getJSONObject(i)
-                    if (update.has("message")) {
-                        val message = update.getJSONObject("message")
-                        var text = ""
-                        var fileId = ""
-                        
-                        if (message.has("text")) {
-                            text = message.getString("text")
-                        } else if (message.has("caption")) {
-                            text = message.getString("caption")
-                            if (message.has("audio")) fileId = message.getJSONObject("audio").getString("file_id")
-                            else if (message.has("voice")) fileId = message.getJSONObject("voice").getString("file_id")
-                            else if (message.has("document")) fileId = message.getJSONObject("document").getString("file_id")
-                        }
-                        
-                        // FILTER: Hanya proses jika mengandung kata "Album"
-                        if (text.contains("|") && text.contains("Album", ignoreCase = true)) {
-                            val parts = text.split("|")
-                            if (parts.size >= 2) {
-                                val namaAlbum = parts[0].trim()
-                                val judulLagu = parts[1].trim()
-                                val linkLagu = if (parts.size >= 3) parts[2].trim() else fileId
-
-                                if (linkLagu.isNotEmpty()) {
-                                    if (!tempCache.containsKey(namaAlbum)) {
-                                        tempCache[namaAlbum] = mutableListOf()
-                                    }
-                                    // Cek duplikasi
-                                    val isExist = tempCache[namaAlbum]!!.any { it.link == linkLagu }
-                                    if (!isExist) {
-                                        tempCache[namaAlbum]!!.add(ModelLagu(judulLagu, linkLagu, if (fileId.isNotEmpty()) "telegram" else "drive"))
-                                    }
-                                }
-                            }
-                        }
-                    }
+                    val hasil = TelegramParser.parseUpdate(result.getJSONObject(i)) ?: continue
+                    val daftar = tempCache.getOrPut(hasil.album) { mutableListOf() }
+                    if (daftar.none { it.link == hasil.lagu.link }) daftar.add(hasil.lagu)
                 }
 
                 // Simpan kembali ke Cache

@@ -3,7 +3,9 @@ package com.lutfi.nusantaraai
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
+import android.widget.Button
 import android.widget.TextView
+import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -26,7 +28,27 @@ class MusikActivity : AppCompatActivity() {
         tvLoading = findViewById(R.id.tvLoadingMusik)
         rvAlbum.layoutManager = LinearLayoutManager(this)
 
+        val pemilihBerkas = registerForActivityResult(
+            androidx.activity.result.contract.ActivityResultContracts.OpenMultipleDocuments()
+        ) { uris ->
+            if (uris.isEmpty()) return@registerForActivityResult
+            val terima = Intent(this, TerimaAudioActivity::class.java).apply {
+                action = Intent.ACTION_SEND_MULTIPLE
+                putParcelableArrayListExtra(Intent.EXTRA_STREAM, ArrayList(uris))
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            startActivity(terima)
+        }
+        findViewById<Button>(R.id.btnImporLagu).setOnClickListener {
+            pemilihBerkas.launch(arrayOf("audio/*", "application/ogg", "application/octet-stream"))
+        }
+
         muatDaftarAlbum()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (::rvAlbum.isInitialized) muatDaftarAlbum()
     }
 
     private fun muatDaftarAlbum() {

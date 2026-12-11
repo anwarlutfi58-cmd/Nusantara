@@ -59,6 +59,26 @@
         <activity android:name=".SurahActivity" />
         <activity android:name=".DoaActivity" />
         <activity android:name=".MusikActivity" />
+        <activity android:name=".TerimaAudioActivity" android:exported="true"
+            android:label="Simpan ke Musik Karya Saya">
+            <intent-filter android:label="Simpan ke Musik Karya Saya">
+                <action android:name="android.intent.action.SEND" />
+                <action android:name="android.intent.action.SEND_MULTIPLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="audio/*" />
+                <data android:mimeType="application/ogg" />
+                <data android:mimeType="application/octet-stream" />
+            </intent-filter>
+            <intent-filter android:label="Putar di Musik Karya Saya">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="content" />
+                <data android:scheme="file" />
+                <data android:mimeType="audio/*" />
+                <data android:mimeType="application/ogg" />
+            </intent-filter>
+        </activity>
         <activity android:name=".DaftarLaguActivity" />
         <activity android:name=".PlayerActivity" />
         <activity android:name=".HadisActivity" />

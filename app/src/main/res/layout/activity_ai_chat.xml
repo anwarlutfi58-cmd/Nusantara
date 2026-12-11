@@ -82,7 +82,6 @@
             android:layout_marginStart="8dp"
             android:background="@drawable/bg_btn_kirim"
             android:src="@android:drawable/ic_menu_send"
-            android:contentDescription="Kirim pesan"
             app:tint="#FFFFFF"
             android:contentDescription="Kirim pesan" />
     </LinearLayout>

@@ -50,6 +50,9 @@ jobs:
         with:
           gradle-version: '8.2'
 
+      - name: Uji unit (parser Telegram dan data qari)
+        run: gradle testDebugUnitTest --no-daemon
+
       - name: Kompilasi APK rilis
         env:
           PLA_KEYSTORE_FILE: ${{ runner.temp }}/pla-kunci.p12
