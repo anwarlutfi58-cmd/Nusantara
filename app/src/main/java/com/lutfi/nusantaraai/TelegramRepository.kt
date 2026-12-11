@@ -10,7 +10,7 @@ import org.json.JSONObject
 import java.util.concurrent.TimeUnit
 
 class TelegramRepository(private val context: Context) {
-    private val TG_TOKEN = BuildConfig.TG_BOT_TOKEN
+    private val TG_TOKEN get() = TokenTelegram.ambil(context)
     private val prefs = context.getSharedPreferences("AppSettings", Context.MODE_PRIVATE)
     private val client = OkHttpClient.Builder()
         .connectTimeout(60, TimeUnit.SECONDS)

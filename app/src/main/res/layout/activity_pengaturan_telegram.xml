@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="#0F172A"
+    android:padding="16dp">
+
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/toolbarTelegram"
+        android:layout_width="match_parent"
+        android:layout_height="?attr/actionBarSize"
+        android:background="#1E293B"
+        app:title="Token Bot Telegram"
+        app:titleTextColor="#F8FAFC"
+        app:navigationIcon="@android:drawable/ic_menu_revert"
+        app:navigationContentDescription="Kembali" />
+
+    <TextView
+        android:id="@+id/tvStatusToken"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:text="Token bot belum diisi"
+        android:textColor="#F8FAFC"
+        android:textSize="16sp"
+        android:accessibilityLiveRegion="polite" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="Tempel token bot Telegram Anda di bawah ini, lalu ketuk Simpan Token. Sesudah itu kirim lagu atau tautan Google Drive ke bot, lalu buka menu Musik Karya Saya untuk mengambilnya."
+        android:textColor="#94A3B8"
+        android:textSize="14sp" />
+
+    <EditText
+        android:id="@+id/etTokenBot"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:hint="Token bot Telegram"
+        android:contentDescription="Kotak isian token bot Telegram"
+        android:inputType="textPassword"
+        android:textColor="#F8FAFC"
+        android:textColorHint="#94A3B8" />
+
+    <Button
+        android:id="@+id/btnSimpanToken"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:text="Simpan Token"
+        android:contentDescription="Simpan token bot Telegram" />
+
+    <Button
+        android:id="@+id/btnHapusToken"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="Hapus Token"
+        android:contentDescription="Hapus token bot Telegram yang tersimpan" />
+</LinearLayout>

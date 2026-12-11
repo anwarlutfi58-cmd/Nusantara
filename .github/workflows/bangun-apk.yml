@@ -59,7 +59,6 @@ jobs:
           PLA_KEYSTORE_PASSWORD: ${{ secrets.PLA_KEYSTORE_PASSWORD }}
           PLA_KEY_ALIAS: ${{ secrets.PLA_KEY_ALIAS }}
           PLA_KEY_PASSWORD: ${{ secrets.PLA_KEY_PASSWORD }}
-          TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
         run: gradle assembleRelease --no-daemon -x lint -x test
 
       - name: Verifikasi sidik jari sertifikat APK

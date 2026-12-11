@@ -30,7 +30,7 @@ class MusicService : Service() {
     private var jumlahErrorBeruntun = 0
     
     private val client = OkHttpClient()
-    private val TG_TOKEN = BuildConfig.TG_BOT_TOKEN
+    private val TG_TOKEN get() = TokenTelegram.ambil(this)
     private val CHANNEL_ID = "music_channel"
     private val NOTIF_ID = 1
 
@@ -268,9 +268,8 @@ class MusicService : Service() {
                         val filePath = json.getJSONObject("result").getString("file_path")
                         urlAudio = "https://api.telegram.org/file/bot$TG_TOKEN/$filePath"
                     }
-                } else if (urlAudio.contains("drive.google.com/file/d/")) {
-                    val id = urlAudio.substringAfter("/file/d/").substringBefore("/")
-                    urlAudio = "https://drive.google.com/uc?export=download&id=$id"
+                } else if (DriveLink.isDriveLink(urlAudio)) {
+                    urlAudio = DriveLink.downloadUrl(urlAudio) ?: urlAudio
                 }
 
                 if (urlAudio.isNotEmpty()) {

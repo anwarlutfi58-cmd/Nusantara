@@ -63,7 +63,14 @@ object TelegramParser {
             }
         }
 
-        if (fileId.isEmpty()) return null
+        if (fileId.isEmpty()) {
+            // Tautan Google Drive di pesan: Telegram hanya pengirimnya,
+            // berkas lagu diambil aplikasi dari Drive.
+            val tautanDrive = DriveLink.cariDiTeks(isi) ?: return null
+            val judulDariTeks = isi.replace(tautanDrive, "").replace("|", " ")
+                .trim().ifBlank { "Lagu dari Google Drive" }
+            return LaguTelegram("Dari Telegram", ModelLagu(judulDariTeks, tautanDrive, "drive"))
+        }
         val judul = judulBerkas
             .substringBeforeLast(".")
             .replace('_', ' ')

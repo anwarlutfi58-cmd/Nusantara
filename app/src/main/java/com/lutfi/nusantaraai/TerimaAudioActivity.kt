@@ -105,7 +105,7 @@ class TerimaAudioActivity : AppCompatActivity() {
             albumObj = JSONObject().put("album", "Dari Telegram").put("lagu", JSONArray())
             cache.put(albumObj)
         }
-        val laguArr = albumObj.getJSONArray("lagu")
+        val laguArr = albumObj!!.getJSONArray("lagu")
         for (i in 0 until laguArr.length()) {
             if (laguArr.getJSONObject(i).optString("link") == path) return
         }

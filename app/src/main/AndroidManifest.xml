@@ -41,6 +41,7 @@
         <activity android:name=".NovelActivity" />
         <activity android:name=".PengaturanActivity" />
         <activity android:name=".PengaturanApiActivity" />
+        <activity android:name=".PengaturanTelegramActivity" />
         <activity android:name=".PengaturanKalenderActivity" />
         <activity android:name=".PengaturanTemaActivity" />
         <activity android:name=".PengaturanTeksActivity" />
