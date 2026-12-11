@@ -1,0 +1,338 @@
+package com.lutfi.nusantaraai
+
+import android.app.*
+import android.content.Context
+import android.content.Intent
+import android.media.AudioAttributes
+import android.media.MediaPlayer
+import android.os.Build
+import android.os.IBinder
+import androidx.core.app.NotificationCompat
+import android.support.v4.media.session.MediaSessionCompat
+import android.support.v4.media.session.PlaybackStateCompat
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import org.json.JSONObject
+
+class MusicService : Service() {
+    private var mediaPlayer: MediaPlayer? = null
+    private var mediaSession: MediaSessionCompat? = null
+    
+    private var playlistUrls: ArrayList<String> = ArrayList()
+    private var playlistTitles: ArrayList<String> = ArrayList()
+    private var currentIndex: Int = 0
+    private var isPlaying: Boolean = false
+    private var currentTitle: String = "Audio"
+    private var jumlahErrorBeruntun = 0
+    
+    private val client = OkHttpClient()
+    private val TG_TOKEN = BuildConfig.TG_BOT_TOKEN
+    private val CHANNEL_ID = "music_channel"
+    private val NOTIF_ID = 1
+
+    override fun onCreate() {
+        super.onCreate()
+        mediaPlayer = MediaPlayer().apply {
+            setAudioAttributes(
+                AudioAttributes.Builder()
+                    .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                    .setUsage(AudioAttributes.USAGE_MEDIA)
+                    .build()
+            )
+            setOnCompletionListener { handleTrackCompletion() }
+            setOnErrorListener { _, _, _ ->
+                // Berkas audio tidak ditemukan/gagal dimuat: jangan diam saja.
+                // Lewati ke trek berikutnya, berhenti setelah 5 kali beruntun.
+                jumlahErrorBeruntun++
+                if (jumlahErrorBeruntun >= 5 || currentIndex >= playlistUrls.size - 1) {
+                    currentTitle = "Audio tidak dapat diputar. Periksa koneksi internet."
+                    isPlaying = false
+                    updateNotification()
+                    kirimUpdateKeUI(currentTitle, currentIndex)
+                    updatePlaybackState(PlaybackStateCompat.STATE_STOPPED)
+                } else {
+                    currentIndex++
+                    playCurrentTrack()
+                }
+                true
+            }
+        }
+        
+        // INISIALISASI MEDIA SESSION UNTUK TOMBOL HEADSET/BLUETOOTH
+        mediaSession = MediaSessionCompat(this, "MusicService").apply {
+            setCallback(object : MediaSessionCompat.Callback() {
+                override fun onPlay() { resumeAudio() }
+                override fun onPause() { pauseAudio() }
+                override fun onSkipToNext() { playNextTrack() }
+                override fun onSkipToPrevious() { playPrevTrack() }
+                override fun onStop() { stopSelfAndNotification() }
+            })
+            setFlags(MediaSessionCompat.FLAG_HANDLES_MEDIA_BUTTONS or MediaSessionCompat.FLAG_HANDLES_TRANSPORT_CONTROLS)
+            isActive = true
+        }
+        
+        updatePlaybackState(PlaybackStateCompat.STATE_PAUSED)
+        createNotificationChannel()
+    }
+
+    private fun updatePlaybackState(state: Int) {
+        val actions = PlaybackStateCompat.ACTION_PLAY_PAUSE or
+                      PlaybackStateCompat.ACTION_PLAY or
+                      PlaybackStateCompat.ACTION_PAUSE or
+                      PlaybackStateCompat.ACTION_SKIP_TO_NEXT or
+                      PlaybackStateCompat.ACTION_SKIP_TO_PREVIOUS or
+                      PlaybackStateCompat.ACTION_STOP
+
+        mediaSession?.setPlaybackState(
+            PlaybackStateCompat.Builder()
+                .setActions(actions)
+                .setState(state, PlaybackStateCompat.PLAYBACK_POSITION_UNKNOWN, 1f)
+                .build()
+        )
+    }
+
+    private fun createNotificationChannel() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val channel = NotificationChannel(CHANNEL_ID, "Pemutar Musik", NotificationManager.IMPORTANCE_LOW)
+            val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            manager.createNotificationChannel(channel)
+        }
+    }
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        val action = intent?.action
+        when (action) {
+            "PAUSE" -> pauseAudio()
+            "RESUME" -> resumeAudio()
+            "STOP" -> stopSelfAndNotification()
+            "NEXT" -> playNextTrack()
+            "PREV" -> playPrevTrack()
+        }
+
+        val mode = intent?.getStringExtra("MODE")
+        if (mode != null) {
+            val qoriId = intent.getStringExtra("QORI_ID") ?: "Alafasy_128kbps"
+            val startIndex = intent.getIntExtra("START_INDEX", 1)
+            generatePlaylistAndPlay(mode, qoriId, startIndex)
+        }
+        return START_NOT_STICKY
+    }
+
+    private fun generatePlaylistAndPlay(mode: String, qoriId: String, startIndex: Int) {
+        CoroutineScope(Dispatchers.Default).launch {
+            val qori = DataQori.QORI_AYAT_ONLY.find { it.id == qoriId } ?: DataQori.QORI_AYAT_ONLY[0]
+            val fullQori = DataQori.QORI_SURAT_ONLY.find { it.id == qoriId } ?: DataQori.QORI_SURAT_ONLY[0]
+            val listSurah = DataQuran.ambilDataSurah()
+            
+            val urls = ArrayList<String>()
+            val titles = ArrayList<String>()
+            var calculatedStartIndex = 0
+
+            when (mode) {
+                "TEKS" -> {
+                    for (s in 1..114) {
+                        val info = listSurah[s - 1]
+                        if (s < startIndex) calculatedStartIndex += info.jumlahAyat
+                        for (i in 1..info.jumlahAyat) {
+                            urls.add("${qori.linkPerAyat}${String.format("%03d", s)}${String.format("%03d", i)}.mp3")
+                            titles.add("${info.nama} Ayat $i")
+                        }
+                    }
+                }
+                "FULL" -> {
+                    val suratQori = DataQori.QORI_SURAT_ONLY.find { it.id == qoriId }
+                    if (suratQori != null) {
+                        for (s in 1..114) {
+                            val info = listSurah[s - 1]
+                            urls.add("${suratQori.linkPerSurat ?: suratQori.linkPerAyat}${String.format("%03d", s)}.mp3")
+                            titles.add("${info.nama} (Full Surat)")
+                        }
+                        calculatedStartIndex = startIndex - 1
+                    } else {
+                        // Qari per ayat (mis. Khalifa Al-Tunaiji): putar berkas per ayat
+                        // berurutan mulai surah terpilih, judul mengikuti ayatnya.
+                        for (s in 1..114) {
+                            val info = listSurah[s - 1]
+                            if (s < startIndex) calculatedStartIndex += info.jumlahAyat
+                            for (i in 1..info.jumlahAyat) {
+                                urls.add("${qori.linkPerAyat}${String.format("%03d", s)}${String.format("%03d", i)}.mp3")
+                                titles.add("${info.nama} Ayat $i")
+                            }
+                        }
+                    }
+                }
+                "JUZ" -> {
+                    for (j in 1..30) {
+                        val juz = DataQuran.DAFTAR_BATAS_JUZ[j - 1]
+                        for (s in juz.s..juz.sEnd) {
+                            val info = listSurah[s - 1]
+                            val mulai = if (s == juz.s) juz.a else 1
+                            val akhir = if (s == juz.sEnd) juz.aEnd else info.jumlahAyat
+                            for (i in mulai..akhir) {
+                                if (j < startIndex) calculatedStartIndex++
+                                urls.add("${qori.linkPerAyat}${String.format("%03d", s)}${String.format("%03d", i)}.mp3")
+                                titles.add("Juz $j - ${info.nama} Ayat $i")
+                            }
+                        }
+                    }
+                }
+            }
+
+            withContext(Dispatchers.Main) {
+                playlistUrls = urls
+                playlistTitles = titles
+                currentIndex = calculatedStartIndex
+                playCurrentTrack()
+            }
+        }
+    }
+
+    private fun pauseAudio() {
+        if (mediaPlayer?.isPlaying == true) {
+            mediaPlayer?.pause()
+            isPlaying = false
+            updateNotification()
+            updatePlaybackState(PlaybackStateCompat.STATE_PAUSED)
+        }
+    }
+
+    private fun resumeAudio() {
+        if (mediaPlayer?.isPlaying == false && playlistUrls.isNotEmpty()) {
+            mediaPlayer?.start()
+            isPlaying = true
+            updateNotification()
+            updatePlaybackState(PlaybackStateCompat.STATE_PLAYING)
+        }
+    }
+
+    private fun handleTrackCompletion() {
+        if (currentIndex < playlistUrls.size - 1) {
+            currentIndex++
+            playCurrentTrack()
+        } else {
+            stopSelfAndNotification()
+        }
+    }
+
+    private fun playNextTrack() {
+        if (currentIndex < playlistUrls.size - 1) { 
+            currentIndex++
+            playCurrentTrack() 
+        }
+    }
+
+    private fun playPrevTrack() { 
+        if (currentIndex > 0) { 
+            currentIndex--
+            playCurrentTrack() 
+        } 
+    }
+
+    private fun playCurrentTrack() {
+        if (playlistUrls.isEmpty() || currentIndex >= playlistUrls.size) return
+        val currentUrl = playlistUrls[currentIndex]
+        currentTitle = playlistTitles.getOrNull(currentIndex) ?: "Audio"
+        
+        isPlaying = false
+        updateNotification() 
+        kirimUpdateKeUI(currentTitle, currentIndex)
+        updatePlaybackState(PlaybackStateCompat.STATE_BUFFERING)
+        
+        CoroutineScope(Dispatchers.IO).launch {
+            try {
+                var urlAudio = currentUrl
+                if (urlAudio.startsWith("telegram:")) {
+                    val fileId = urlAudio.replace("telegram:", "")
+                    val req = Request.Builder().url("https://api.telegram.org/bot$TG_TOKEN/getFile?file_id=$fileId").build()
+                    val res = client.newCall(req).execute()
+                    val body = res.body?.string() ?: ""
+                    val json = JSONObject(body)
+                    if (json.getBoolean("ok")) {
+                        val filePath = json.getJSONObject("result").getString("file_path")
+                        urlAudio = "https://api.telegram.org/file/bot$TG_TOKEN/$filePath"
+                    }
+                } else if (urlAudio.contains("drive.google.com/file/d/")) {
+                    val id = urlAudio.substringAfter("/file/d/").substringBefore("/")
+                    urlAudio = "https://drive.google.com/uc?export=download&id=$id"
+                }
+
+                if (urlAudio.isNotEmpty()) {
+                    mediaPlayer?.reset()
+                    mediaPlayer?.setDataSource(urlAudio)
+                    mediaPlayer?.prepareAsync()
+                    mediaPlayer?.setOnPreparedListener {
+                        jumlahErrorBeruntun = 0
+                        it.start()
+                        isPlaying = true
+                        updateNotification()
+                        updatePlaybackState(PlaybackStateCompat.STATE_PLAYING)
+                    }
+                }
+            } catch (e: Exception) { 
+                e.printStackTrace()
+                isPlaying = false
+                updateNotification()
+                updatePlaybackState(PlaybackStateCompat.STATE_STOPPED)
+            }
+        }
+    }
+    
+    private fun stopSelfAndNotification() {
+        try { mediaPlayer?.stop(); mediaPlayer?.reset() } catch (e: Exception) {}
+        isPlaying = false
+        updatePlaybackState(PlaybackStateCompat.STATE_STOPPED)
+        mediaSession?.isActive = false
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) stopForeground(STOP_FOREGROUND_REMOVE)
+        else @Suppress("DEPRECATION") stopForeground(true)
+        stopSelf()
+    }
+
+    private fun kirimUpdateKeUI(title: String, index: Int) {
+        val intent = Intent("AUDIO_STATE_UPDATE")
+        intent.setPackage(packageName)
+        intent.putExtra("TITLE", title)
+        intent.putExtra("INDEX", index)
+        sendBroadcast(intent)
+    }
+
+    private fun updateNotification() {
+        val playPauseAction = if (isPlaying) "PAUSE" else "RESUME"
+        val playPauseIntent = Intent(this, MusicService::class.java).apply { action = playPauseAction }
+        val playPausePending = PendingIntent.getService(this, 1, playPauseIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        val playPauseIcon = if (isPlaying) android.R.drawable.ic_media_pause else android.R.drawable.ic_media_play
+        val playPauseText = if (isPlaying) "Jeda" else "Putar"
+
+        val nextIntent = Intent(this, MusicService::class.java).apply { action = "NEXT" }
+        val nextPending = PendingIntent.getService(this, 2, nextIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+
+        val stopIntent = Intent(this, MusicService::class.java).apply { action = "STOP" }
+        val stopPending = PendingIntent.getService(this, 3, stopIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+
+        val notification = NotificationCompat.Builder(this, CHANNEL_ID)
+            .setContentTitle("Memutar Audio")
+            .setContentText(currentTitle)
+            .setSmallIcon(android.R.drawable.ic_media_play)
+            .setOngoing(isPlaying)
+            .addAction(playPauseIcon, playPauseText, playPausePending)
+            .addAction(android.R.drawable.ic_media_next, "Berikutnya", nextPending)
+            .addAction(android.R.drawable.ic_menu_close_clear_cancel, "Tutup", stopPending)
+            .setPriority(NotificationCompat.PRIORITY_LOW)
+            .setDeleteIntent(stopPending)
+            .build()
+
+        startForeground(NOTIF_ID, notification)
+    }
+
+    override fun onDestroy() {
+        mediaSession?.release()
+        mediaPlayer?.release()
+        mediaPlayer = null
+        super.onDestroy()
+    }
+
+    override fun onBind(intent: Intent?): IBinder? = null
+}

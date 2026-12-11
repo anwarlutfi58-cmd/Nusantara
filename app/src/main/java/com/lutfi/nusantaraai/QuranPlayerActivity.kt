@@ -1,0 +1,96 @@
+package com.lutfi.nusantaraai
+
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.os.Bundle
+import android.widget.Button
+import android.widget.TextView
+import androidx.appcompat.app.AppCompatActivity
+import com.google.android.material.appbar.MaterialToolbar
+
+class QuranPlayerActivity : AppCompatActivity() {
+
+    private var isPlaying = false
+    private lateinit var tvJudul: TextView
+
+    private val audioReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            if (intent?.action == "AUDIO_STATE_UPDATE") {
+                val title = intent.getStringExtra("TITLE") ?: ""
+                tvJudul.text = title
+            }
+        }
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_quran_player)
+
+        val currentJudul = intent.getStringExtra("JUDUL") ?: "Audio Al-Qur'an"
+        val mode = intent.getStringExtra("MODE") ?: "SURAH"
+        val qoriId = intent.getStringExtra("QORI_ID") ?: "Alafasy_128kbps"
+        val startIndex = intent.getIntExtra("START_INDEX", 1)
+
+        val toolbar = findViewById<MaterialToolbar>(R.id.toolbarQuranPlayer)
+        toolbar.setNavigationOnClickListener { finish() }
+
+        tvJudul = findViewById(R.id.tvJudulQuranPlayer)
+        val btnPlayPause = findViewById<Button>(R.id.btnQuranPlayPause)
+        
+        tvJudul.text = currentJudul
+
+        if (mode == "JUZ") {
+            findViewById<Button>(R.id.btnPrevSurah).visibility = android.view.View.GONE
+            findViewById<Button>(R.id.btnNextSurah).visibility = android.view.View.GONE
+            findViewById<Button>(R.id.btnPrevJuz).visibility = android.view.View.VISIBLE
+            findViewById<Button>(R.id.btnNextJuz).visibility = android.view.View.VISIBLE
+            findViewById<Button>(R.id.btnPrevAyatJuz).visibility = android.view.View.VISIBLE
+            findViewById<Button>(R.id.btnNextAyatJuz).visibility = android.view.View.VISIBLE
+        } else {
+            findViewById<Button>(R.id.btnPrevJuz).visibility = android.view.View.GONE
+            findViewById<Button>(R.id.btnNextJuz).visibility = android.view.View.GONE
+            findViewById<Button>(R.id.btnPrevAyatJuz).visibility = android.view.View.GONE
+            findViewById<Button>(R.id.btnNextAyatJuz).visibility = android.view.View.GONE
+        }
+
+        val serviceIntent = Intent(this, MusicService::class.java).apply {
+            putExtra("MODE", mode)
+            putExtra("QORI_ID", qoriId)
+            putExtra("START_INDEX", startIndex)
+        }
+        startService(serviceIntent)
+        isPlaying = true
+
+        btnPlayPause.setOnClickListener {
+            if (isPlaying) {
+                startService(Intent(this, MusicService::class.java).apply { action = "PAUSE" })
+                btnPlayPause.text = "PUTAR"
+                isPlaying = false
+            } else {
+                startService(Intent(this, MusicService::class.java).apply { action = "RESUME" })
+                btnPlayPause.text = "JEDA"
+                isPlaying = true
+            }
+        }
+
+        findViewById<Button>(R.id.btnNextAyatJuz).setOnClickListener { startService(Intent(this, MusicService::class.java).apply { action = "NEXT" }) }
+        findViewById<Button>(R.id.btnPrevAyatJuz).setOnClickListener { startService(Intent(this, MusicService::class.java).apply { action = "PREV" }) }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        val filter = IntentFilter("AUDIO_STATE_UPDATE")
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
+            registerReceiver(audioReceiver, filter, Context.RECEIVER_NOT_EXPORTED)
+        } else {
+            registerReceiver(audioReceiver, filter)
+        }
+    }
+
+    override fun onStop() {
+        super.onStop()
+        try { unregisterReceiver(audioReceiver) } catch (e: Exception) {}
+    }
+}

@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#0F172A">
+
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/toolbarWeton"
+        android:layout_width="match_parent"
+        android:layout_height="?attr/actionBarSize"
+        android:background="#1E293B"
+        app:title="Puasa Weton"
+        app:titleTextColor="#F8FAFC"
+        app:navigationIcon="@android:drawable/ic_menu_revert"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/toolbarWeton">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="1. Masukkan Tanggal Lahir Anda:" android:textColor="#F8FAFC" android:textStyle="bold" android:layout_marginBottom="8dp"/>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:layout_marginBottom="16dp">
+
+                <Spinner android:id="@+id/spinnerTglLahir" android:layout_width="0dp" android:layout_weight="1" android:layout_height="48dp" android:backgroundTint="#38BDF8" />
+                <Spinner android:id="@+id/spinnerBlnLahir" android:layout_width="0dp" android:layout_weight="1" android:layout_height="48dp" android:layout_marginHorizontal="4dp" android:backgroundTint="#38BDF8" />
+                <Spinner android:id="@+id/spinnerThnLahir" android:layout_width="0dp" android:layout_weight="1.5" android:layout_height="48dp" android:backgroundTint="#38BDF8" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tvHasilWeton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Weton Anda: Belum dihitung"
+                android:textColor="#FBBF24"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                android:textAlignment="center"
+                android:layout_marginBottom="24dp"/>
+
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="16dp"
+                app:cardBackgroundColor="#1E293B"
+                app:cardCornerRadius="12dp">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="16dp">
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="2. Aktifkan Pengingat?" android:textColor="#F8FAFC" android:textStyle="bold" />
+                    <Switch android:id="@+id/switchAktifWeton" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Aktif / Nonaktif" android:textColor="#94A3B8" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="24dp"
+                app:cardBackgroundColor="#1E293B"
+                app:cardCornerRadius="12dp">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="16dp">
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="3. Nada Dering Ponsel" android:textColor="#F8FAFC" android:textStyle="bold" />
+                    <Button android:id="@+id/btnPilihNadaWeton" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Pilih Nada Dering" android:backgroundTint="#38BDF8" />
+                    <TextView android:id="@+id/tvStatusNadaWeton" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Nada saat ini: Default" android:textColor="#94A3B8" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <Button android:id="@+id/btnSimpanWeton" android:layout_width="match_parent" android:layout_height="56dp" android:text="Hitung &amp; Simpan Pengingat" android:backgroundTint="#14B8A6" />
+        </LinearLayout>
+    </ScrollView>
+</androidx.constraintlayout.widget.ConstraintLayout>

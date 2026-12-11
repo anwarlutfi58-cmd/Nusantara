@@ -1,0 +1,282 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#0F172A">
+
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/toolbarGen"
+        android:layout_width="match_parent"
+        android:layout_height="?attr/actionBarSize"
+        android:background="#1E293B"
+        app:title="AI Generator"
+        app:titleTextColor="#F8FAFC"
+        app:navigationIcon="@android:drawable/ic_menu_revert"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <ScrollView
+        android:id="@+id/scrollGen"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:fillViewport="true"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/toolbarGen">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:layout_marginBottom="16dp">
+
+                <ImageView
+                    android:id="@+id/ivIconGen"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:padding="8dp"
+                    android:background="@drawable/bg_avatar_ai"
+                    android:src="@android:drawable/ic_menu_edit"
+                    app:tint="#FFFFFF"
+                    android:contentDescription="Ikon" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="12dp"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/tvJudulGen"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Studio Lirik"
+                        android:textColor="#F8FAFC"
+                        android:textSize="20sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tvSubJudulGen"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Buat konten dengan bantuan AI"
+                        android:textColor="#94A3B8"
+                        android:textSize="12sp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="16dp"
+                app:cardBackgroundColor="#1E293B"
+                app:cardCornerRadius="16dp">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="16dp">
+
+                    <LinearLayout
+                        android:id="@+id/formLirik"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:visibility="gone">
+
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🎵 Jenis Konten" android:textColor="#F8FAFC" android:textSize="14sp" android:textStyle="bold" android:layout_marginBottom="8dp"/>
+                        <Spinner android:id="@+id/spinLirikJenis" android:layout_width="match_parent" android:layout_height="48dp" android:backgroundTint="#38BDF8" android:layout_marginBottom="16dp"/>
+
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="✍️ Topik / Tema" android:textColor="#F8FAFC" android:textSize="14sp" android:textStyle="bold" android:layout_marginBottom="8dp"/>
+                        <EditText android:id="@+id/etLirikTopik" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Contoh: Kerinduan di malam hari..." android:textColor="#F8FAFC" android:textColorHint="#64748B" android:background="@drawable/bg_input_chat" android:padding="12dp" android:minLines="3" android:gravity="top" android:layout_marginBottom="16dp"/>
+
+                        <LinearLayout
+                            android:id="@+id/layoutJumlahKataNonLirik"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:visibility="gone"
+                            android:layout_marginBottom="16dp">
+                            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🔢 Jumlah Kata" android:textColor="#F8FAFC" android:textSize="14sp" android:textStyle="bold" android:layout_marginBottom="8dp"/>
+                            <Spinner android:id="@+id/spinJumlahKata" android:layout_width="match_parent" android:layout_height="48dp" android:backgroundTint="#38BDF8"/>
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:id="@+id/layoutStrukturLirik"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:visibility="gone"
+                            android:layout_marginBottom="16dp">
+                            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🏗️ Struktur Lagu" android:textColor="#F8FAFC" android:textSize="14sp" android:textStyle="bold" android:layout_marginBottom="8dp"/>
+                            
+                            <LinearLayout
+                                android:id="@+id/containerStrukturLirik"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:orientation="vertical" />
+
+                            <Button
+                                android:id="@+id/btnTambahBagian"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="+ Tambah Bagian Lagu"
+                                android:backgroundTint="#334155"
+                                android:layout_marginTop="8dp"/>
+                        </LinearLayout>
+
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/formEmail"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:visibility="gone">
+
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="✉️ Maksud / Poin Email" android:textColor="#F8FAFC" android:textSize="14sp" android:textStyle="bold" android:layout_marginBottom="8dp"/>
+                        <EditText android:id="@+id/etEmailMaksud" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Contoh: Minta izin tidak masuk kerja karena sakit..." android:textColor="#F8FAFC" android:textColorHint="#64748B" android:background="@drawable/bg_input_chat" android:padding="12dp" android:minLines="3" android:gravity="top" android:layout_marginBottom="16dp"/>
+
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🎭 Gaya Bahasa" android:textColor="#F8FAFC" android:textSize="14sp" android:textStyle="bold" android:layout_marginBottom="8dp"/>
+                        <Spinner android:id="@+id/spinEmailGaya" android:layout_width="match_parent" android:layout_height="48dp" android:backgroundTint="#38BDF8" android:layout_marginBottom="16dp"/>
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/formTranslate"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:visibility="gone">
+
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🌐 Bahasa Target" android:textColor="#F8FAFC" android:textSize="14sp" android:textStyle="bold" android:layout_marginBottom="8dp"/>
+                        <Spinner android:id="@+id/spinTransBahasa" android:layout_width="match_parent" android:layout_height="48dp" android:backgroundTint="#38BDF8" android:layout_marginBottom="16dp"/>
+
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="📝 Teks yang Ingin Diterjemahkan" android:textColor="#F8FAFC" android:textSize="14sp" android:textStyle="bold" android:layout_marginBottom="8dp"/>
+                        <EditText android:id="@+id/etTransTeks" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Ketik atau tempel teks di sini..." android:textColor="#F8FAFC" android:textColorHint="#64748B" android:background="@drawable/bg_input_chat" android:padding="12dp" android:minLines="4" android:gravity="top" android:layout_marginBottom="16dp"/>
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/formViral"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:visibility="gone">
+
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="📱 Platform Tujuan" android:textColor="#F8FAFC" android:textSize="14sp" android:textStyle="bold" android:layout_marginBottom="8dp"/>
+                        <Spinner android:id="@+id/spinViralPlatform" android:layout_width="match_parent" android:layout_height="48dp" android:backgroundTint="#38BDF8" android:layout_marginBottom="16dp"/>
+
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="📝 Format Hasil" android:textColor="#F8FAFC" android:textSize="14sp" android:textStyle="bold" android:layout_marginBottom="8dp"/>
+                        <Spinner android:id="@+id/spinViralFormat" android:layout_width="match_parent" android:layout_height="48dp" android:backgroundTint="#38BDF8" android:layout_marginBottom="16dp"/>
+
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🎭 Gaya Bahasa Caption" android:textColor="#F8FAFC" android:textSize="14sp" android:textStyle="bold" android:layout_marginBottom="8dp"/>
+                        <Spinner android:id="@+id/spinViralGaya" android:layout_width="match_parent" android:layout_height="48dp" android:backgroundTint="#38BDF8" android:layout_marginBottom="16dp"/>
+
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🎯 Jenis Pemicu" android:textColor="#F8FAFC" android:textSize="14sp" android:textStyle="bold" android:layout_marginBottom="8dp"/>
+                        <Spinner android:id="@+id/spinViralPemicu" android:layout_width="match_parent" android:layout_height="48dp" android:backgroundTint="#38BDF8" android:layout_marginBottom="16dp"/>
+
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🔍 Detail Pemicu (Opsional)" android:textColor="#F8FAFC" android:textSize="14sp" android:textStyle="bold" android:layout_marginBottom="8dp"/>
+                        <EditText android:id="@+id/etViralDetail" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Contoh: Judul lagu, topik video..." android:textColor="#F8FAFC" android:textColorHint="#64748B" android:background="@drawable/bg_input_chat" android:padding="12dp" android:minLines="2" android:gravity="top" android:layout_marginBottom="16dp"/>
+                    </LinearLayout>
+
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <Button
+                android:id="@+id/btnGenerate"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:layout_marginBottom="16dp"
+                android:text="✨ Generate Sekarang"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                android:backgroundTint="#8B5CF6" />
+
+            <LinearLayout
+                android:id="@+id/loadingLayout"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:gravity="center"
+                android:padding="24dp"
+                android:visibility="gone">
+
+                <ProgressBar
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:indeterminateTint="#38BDF8" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:text="AI sedang memproses..."
+                    android:textColor="#94A3B8"
+                    android:textSize="14sp"
+                    android:textStyle="italic" />
+            </LinearLayout>
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardResult"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="16dp"
+                android:visibility="gone"
+                app:cardBackgroundColor="#1E293B"
+                app:cardCornerRadius="16dp"
+                app:strokeColor="#10B981"
+                app:strokeWidth="1dp">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="16dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:layout_marginBottom="12dp">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="✅ Hasil AI"
+                            android:textColor="#10B981"
+                            android:textSize="16sp"
+                            android:textStyle="bold" />
+
+                        <Button
+                            android:id="@+id/btnCopyResult"
+                            android:layout_width="wrap_content"
+                            android:layout_height="40dp"
+                            android:text="Salin"
+                            android:textSize="12sp"
+                            android:backgroundTint="#0EA5E9"
+                            android:paddingHorizontal="16dp" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/tvHasilGen"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="#0F172A"
+                        android:padding="16dp"
+                        android:textColor="#F8FAFC"
+                        android:textSize="14sp"
+                        android:lineSpacingMultiplier="1.4"
+                        android:textIsSelectable="true" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+        </LinearLayout>
+    </ScrollView>
+</androidx.constraintlayout.widget.ConstraintLayout>

@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_margin="8dp"
+    app:cardBackgroundColor="#1E293B"
+    app:cardCornerRadius="12dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <TextView
+            android:id="@+id/tvNomorHadis"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="#10B981"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            android:text="Hadis No. 1" />
+
+        <TextView
+            android:id="@+id/tvTeksArab"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:textColor="#F8FAFC"
+            android:textSize="24sp"
+            android:textAlignment="viewEnd"
+            android:text="..." />
+
+        <TextView
+            android:id="@+id/tvTerjemahan"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:textColor="#CBD5E1"
+            android:textSize="14sp"
+            android:text="..." />
+
+        <Button
+            android:id="@+id/btnSyarahAi"
+            android:layout_width="wrap_content"
+            android:layout_height="36dp"
+            android:layout_marginTop="12dp"
+            android:text="✨ Syarah &amp; Terjemah AI"
+            android:textSize="12sp"
+            android:backgroundTint="#8B5CF6"
+            android:paddingHorizontal="12dp" />
+
+        <ProgressBar
+            android:id="@+id/pbSyarah"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:layout_marginTop="8dp"
+            android:indeterminateTint="#38BDF8"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/tvHasilSyarah"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="#0F172A"
+            android:padding="12dp"
+            android:textColor="#F8FAFC"
+            android:textSize="14sp"
+            android:textIsSelectable="true"
+            android:visibility="gone" />
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>

@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#0F172A">
+
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/toolbarKebijakan"
+        android:layout_width="match_parent"
+        android:layout_height="?attr/actionBarSize"
+        android:background="#1E293B"
+        app:title="Ketentuan &amp; Privasi"
+        app:titleTextColor="#F8FAFC"
+        app:navigationIcon="@android:drawable/ic_menu_revert"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:padding="16dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/toolbarKebijakan">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:background="#1E293B"
+            android:padding="24dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Kebijakan Privasi"
+                android:textColor="#14B8A6"
+                android:textSize="18sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="Kami tidak akan mengambil data pribadi Anda.\n\nAplikasi Nusantara AI tidak memiliki server pusat yang mengumpulkan data pengguna. Semua data yang Anda masukkan (seperti API Key, Catatan, Pengaturan Kalender, dan Riwayat) disimpan secara eksklusif di dalam penyimpanan internal HP Anda sendiri.\n\nKami tidak memiliki akses, tidak melacak (tracking), dan tidak menyalahgunakan data Anda."
+                android:textColor="#CBD5E1"
+                android:textSize="14sp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:text="Izin Aplikasi"
+                android:textColor="#14B8A6"
+                android:textSize="18sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="• Lokasi: Digunakan semata-mata untuk menghitung jadwal salat dan arah kiblat. Lokasi tidak pernah dikirim ke server luar.\n\n• Audio/Musik: Digunakan untuk memutar suara Al-Qur'an, Adzan, dan nada dering pengingat. Aplikasi tidak merekam suara Anda."
+                android:textColor="#CBD5E1"
+                android:textSize="14sp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:text="Syarat &amp; Ketentuan"
+                android:textColor="#14B8A6"
+                android:textSize="18sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="Aplikasi ini disediakan untuk mempermudah aktivitas ibadah dan produktivitas. Perhitungan waktu salat menggunakan standar astronomi (Kemenag). Jika terdapat kekeliruan, pengguna disarankan untuk tetap merujuk pada jadwal resmi pemerintah setempat.\n\nPengguna bertanggung jawab penuh atas API Key yang dimasukkan."
+                android:textColor="#CBD5E1"
+                android:textSize="14sp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="32dp"
+                android:text="Terakhir diperbarui: 2026"
+                android:textColor="#64748B"
+                android:textSize="12sp"
+                android:textAlignment="center" />
+
+        </LinearLayout>
+    </ScrollView>
+</androidx.constraintlayout.widget.ConstraintLayout>

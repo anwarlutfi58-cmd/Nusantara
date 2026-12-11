@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#0F172A">
+
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/toolbarIbadah"
+        android:layout_width="match_parent"
+        android:layout_height="?attr/actionBarSize"
+        android:background="#1E293B"
+        app:title="Ibadah Sunnah &amp; Puasa"
+        app:titleTextColor="#F8FAFC"
+        app:navigationIcon="@android:drawable/ic_menu_revert"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/toolbarIbadah">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Salat Sunnah &amp; Hari Raya" android:textColor="#F8FAFC" android:textSize="18sp" android:textStyle="bold" android:layout_marginBottom="8dp"/>
+
+            <Button android:id="@+id/btnSalatDhuha" android:layout_width="match_parent" android:layout_height="48dp" android:layout_marginBottom="8dp" android:text="Salat Dhuha" android:backgroundTint="#334155" />
+            <Button android:id="@+id/btnSalatTahajud" android:layout_width="match_parent" android:layout_height="48dp" android:layout_marginBottom="8dp" android:text="Salat Tahajud" android:backgroundTint="#334155" />
+            <Button android:id="@+id/btnSalatWitir" android:layout_width="match_parent" android:layout_height="48dp" android:layout_marginBottom="8dp" android:text="Salat Witir" android:backgroundTint="#334155" />
+            <Button android:id="@+id/btnSalatIstikharah" android:layout_width="match_parent" android:layout_height="48dp" android:layout_marginBottom="8dp" android:text="Salat Istikharah" android:backgroundTint="#334155" />
+            <Button android:id="@+id/btnSalatIdulFitri" android:layout_width="match_parent" android:layout_height="48dp" android:layout_marginBottom="8dp" android:text="Salat Idul Fitri" android:backgroundTint="#334155" />
+            <Button android:id="@+id/btnSalatIdulAdha" android:layout_width="match_parent" android:layout_height="48dp" android:layout_marginBottom="16dp" android:text="Salat Idul Adha" android:backgroundTint="#334155" />
+
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Puasa Sunnah" android:textColor="#F8FAFC" android:textSize="18sp" android:textStyle="bold" android:layout_marginBottom="8dp"/>
+
+            <Button android:id="@+id/btnPuasaSeninKamis" android:layout_width="match_parent" android:layout_height="48dp" android:layout_marginBottom="8dp" android:text="Puasa Senin &amp; Kamis" android:backgroundTint="#0EA5E9" />
+            <Button android:id="@+id/btnPuasaRajab" android:layout_width="match_parent" android:layout_height="48dp" android:layout_marginBottom="8dp" android:text="Puasa Rajab" android:backgroundTint="#0EA5E9" />
+            <Button android:id="@+id/btnPuasaSyaban" android:layout_width="match_parent" android:layout_height="48dp" android:layout_marginBottom="8dp" android:text="Puasa Sya'ban" android:backgroundTint="#0EA5E9" />
+            <Button android:id="@+id/btnPuasaSyawal" android:layout_width="match_parent" android:layout_height="48dp" android:layout_marginBottom="8dp" android:text="Puasa Syawal (6 Hari)" android:backgroundTint="#0EA5E9" />
+            <Button android:id="@+id/btnPuasaDzulhijjah" android:layout_width="match_parent" android:layout_height="48dp" android:layout_marginBottom="8dp" android:text="Puasa Dzulhijjah (Arafah &amp; Tarwiyah)" android:backgroundTint="#0EA5E9" />
+            <Button android:id="@+id/btnPuasaMuharram" android:layout_width="match_parent" android:layout_height="48dp" android:layout_marginBottom="8dp" android:text="Puasa Muharram / Suro" android:backgroundTint="#0EA5E9" />
+            <Button android:id="@+id/btnPuasaWeton" android:layout_width="match_parent" android:layout_height="48dp" android:layout_marginBottom="16dp" android:text="Puasa Weton (Sesuai Tanggal Lahir)" android:backgroundTint="#0EA5E9" />
+
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Puasa Wajib" android:textColor="#F8FAFC" android:textSize="18sp" android:textStyle="bold" android:layout_marginBottom="8dp"/>
+            <Button android:id="@+id/btnPuasaRamadan" android:layout_width="match_parent" android:layout_height="48dp" android:layout_marginBottom="8dp" android:text="Puasa Ramadan (Sahur &amp; Imsak)" android:backgroundTint="#10B981" />
+
+        </LinearLayout>
+    </ScrollView>
+</androidx.constraintlayout.widget.ConstraintLayout>

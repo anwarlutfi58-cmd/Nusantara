@@ -1,0 +1,12 @@
+<resources>
+    <string name="app_name">Nusantara AI</string>
+    <string name="menu_ai">Kecerdasan Buatan</string>
+    <string name="menu_musik">Musik Karya Saya</string>
+    <string name="menu_jadwal">Jadwal Salat</string>
+    <string name="menu_quran">Al-Qur\'an</string>
+    <string name="menu_hadis">Hadis</string>
+    <string name="menu_doa">Kumpulan Doa</string>
+    <string name="menu_audio">Audio Al-Qur\'an</string>
+    <string name="menu_pengaturan">Pengaturan</string>
+    <string name="menu_kebijakan">Ketentuan &amp; Privasi</string>
+</resources>

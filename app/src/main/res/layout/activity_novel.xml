@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#0F172A">
+
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/toolbarNovel"
+        android:layout_width="match_parent"
+        android:layout_height="?attr/actionBarSize"
+        android:background="#1E293B"
+        app:title="Penulis Novel AI"
+        app:titleTextColor="#F8FAFC"
+        app:navigationIcon="@android:drawable/ic_menu_revert"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <ScrollView
+        android:id="@+id/formNovel"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/toolbarNovel">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="1. Tema / Genre" android:textColor="#F8FAFC" android:textStyle="bold"/>
+            <Spinner android:id="@+id/spinGenre" android:layout_width="match_parent" android:layout_height="48dp" android:layout_marginBottom="8dp" android:backgroundTint="#38BDF8"/>
+
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="2. Gaya Penulisan (200 Pilihan)" android:textColor="#F8FAFC" android:textStyle="bold"/>
+            <Spinner android:id="@+id/spinGaya" android:layout_width="match_parent" android:layout_height="48dp" android:layout_marginBottom="16dp" android:backgroundTint="#38BDF8"/>
+
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="3. Tokoh Utama" android:textColor="#FBBF24" android:textStyle="bold"/>
+            <Spinner android:id="@+id/spinMcNegara" android:layout_width="match_parent" android:layout_height="48dp" android:layout_marginBottom="4dp" android:backgroundTint="#38BDF8"/>
+            <Spinner android:id="@+id/spinMcGender" android:layout_width="match_parent" android:layout_height="48dp" android:layout_marginBottom="4dp" android:backgroundTint="#38BDF8"/>
+            <Spinner android:id="@+id/spinMcName" android:layout_width="match_parent" android:layout_height="48dp" android:layout_marginBottom="4dp" android:backgroundTint="#38BDF8"/>
+            <Spinner android:id="@+id/spinMcTrait" android:layout_width="match_parent" android:layout_height="48dp" android:layout_marginBottom="16dp" android:backgroundTint="#38BDF8"/>
+
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="4. Antagonis" android:textColor="#F87171" android:textStyle="bold"/>
+            <Spinner android:id="@+id/spinEnemyNegara" android:layout_width="match_parent" android:layout_height="48dp" android:layout_marginBottom="4dp" android:backgroundTint="#38BDF8"/>
+            <Spinner android:id="@+id/spinEnemyGender" android:layout_width="match_parent" android:layout_height="48dp" android:layout_marginBottom="4dp" android:backgroundTint="#38BDF8"/>
+            <Spinner android:id="@+id/spinEnemyName" android:layout_width="match_parent" android:layout_height="48dp" android:layout_marginBottom="4dp" android:backgroundTint="#38BDF8"/>
+            <Spinner android:id="@+id/spinEnemyTrait" android:layout_width="match_parent" android:layout_height="48dp" android:layout_marginBottom="16dp" android:backgroundTint="#38BDF8"/>
+
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="5. Fitur Harem" android:textColor="#C084FC" android:textStyle="bold"/>
+            <Switch android:id="@+id/switchHarem" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Aktifkan Fitur Harem" android:textColor="#F8FAFC" android:layout_marginBottom="8dp"/>
+
+            <LinearLayout android:id="@+id/containerHarem" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone" android:layout_marginBottom="16dp">
+                <Spinner android:id="@+id/spinHaremNegara" android:layout_width="match_parent" android:layout_height="48dp" android:layout_marginBottom="4dp" android:backgroundTint="#C084FC"/>
+                <Spinner android:id="@+id/spinHaremCount" android:layout_width="match_parent" android:layout_height="48dp" android:layout_marginBottom="8dp" android:backgroundTint="#C084FC"/>
+                <LinearLayout android:id="@+id/containerHaremKarakter" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical"/>
+            </LinearLayout>
+
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="6. Sudut Pandang (POV)" android:textColor="#F8FAFC" android:textStyle="bold"/>
+            <Spinner android:id="@+id/spinPov" android:layout_width="match_parent" android:layout_height="48dp" android:layout_marginBottom="8dp" android:backgroundTint="#38BDF8"/>
+
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="7. Target Kata per Bab" android:textColor="#F8FAFC" android:textStyle="bold"/>
+            <Spinner android:id="@+id/spinKata" android:layout_width="match_parent" android:layout_height="48dp" android:layout_marginBottom="8dp" android:backgroundTint="#38BDF8"/>
+
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="8. Target Total Bab" android:textColor="#F8FAFC" android:textStyle="bold"/>
+            <Spinner android:id="@+id/spinTotalBab" android:layout_width="match_parent" android:layout_height="48dp" android:layout_marginBottom="24dp" android:backgroundTint="#38BDF8"/>
+
+            <Button android:id="@+id/btnGenerate" android:layout_width="match_parent" android:layout_height="56dp" android:text="✨ Generate Novel" android:backgroundTint="#8B5CF6" />
+        </LinearLayout>
+    </ScrollView>
+
+    <LinearLayout android:id="@+id/loadingNovel" android:layout_width="match_parent" android:layout_height="0dp" android:visibility="gone" android:gravity="center" android:orientation="vertical" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintTop_toBottomOf="@id/toolbarNovel">
+        <ProgressBar android:layout_width="48dp" android:layout_height="48dp" android:indeterminateTint="#14B8A6"/>
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:text="AI sedang menulis..." android:textColor="#F8FAFC"/>
+    </LinearLayout>
+
+    <LinearLayout android:id="@+id/readerNovel" android:layout_width="match_parent" android:layout_height="0dp" android:visibility="gone" android:orientation="vertical" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintTop_toBottomOf="@id/toolbarNovel">
+        <TextView android:id="@+id/tvJudulNovel" android:layout_width="match_parent" android:layout_height="wrap_content" android:padding="16dp" android:text="Judul Novel" android:textColor="#FBBF24" android:textSize="18sp" android:textStyle="bold" android:textAlignment="center"/>
+        <TextView android:id="@+id/tvNomorBab" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingHorizontal="16dp" android:text="Bab 1 dari 100" android:textColor="#94A3B8" android:textSize="12sp" android:textAlignment="center"/>
+        <ScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:padding="16dp">
+            <TextView android:id="@+id/tvIsiNovel" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#F8FAFC" android:textSize="15sp" android:lineSpacingMultiplier="1.3"/>
+        </ScrollView>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:padding="8dp">
+            <Button android:id="@+id/btnPrevBab" android:layout_width="0dp" android:layout_weight="1" android:layout_height="48dp" android:text="&lt; Sebelumnya" android:backgroundTint="#334155"/>
+            <Button android:id="@+id/btnNextBab" android:layout_width="0dp" android:layout_weight="1" android:layout_height="48dp" android:layout_marginStart="8dp" android:text="Berikutnya &gt;" android:backgroundTint="#14B8A6"/>
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:padding="8dp">
+            <Button android:id="@+id/btnCopyBab" android:layout_width="0dp" android:layout_weight="1" android:layout_height="40dp" android:text="Salin" android:textSize="10sp" android:backgroundTint="#64748B"/>
+            <Button android:id="@+id/btnUpdateBab" android:layout_width="0dp" android:layout_weight="1" android:layout_height="40dp" android:layout_marginStart="8dp" android:text="Tulis Ulang" android:textSize="10sp" android:backgroundTint="#0EA5E9"/>
+            <Button android:id="@+id/btnKembaliForm" android:layout_width="0dp" android:layout_weight="1" android:layout_height="40dp" android:layout_marginStart="8dp" android:text="Form" android:textSize="10sp" android:backgroundTint="#EF4444"/>
+        </LinearLayout>
+    </LinearLayout>
+</androidx.constraintlayout.widget.ConstraintLayout>

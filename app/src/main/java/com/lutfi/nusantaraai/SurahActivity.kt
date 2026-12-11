@@ -1,0 +1,224 @@
+package com.lutfi.nusantaraai
+
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.graphics.Color
+import android.os.Bundle
+import android.view.View
+import android.widget.Button
+import android.widget.TextView
+import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.lifecycleScope
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.appbar.MaterialToolbar
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.json.JSONObject
+
+class SurahActivity : AppCompatActivity() {
+
+    private lateinit var rvAyat: RecyclerView
+    private lateinit var adapterAyat: AdapterAyat
+    private lateinit var toolbar: MaterialToolbar
+    private var nomorSurahAktif = 1
+    private var currentNamaSurah = ""
+    private var isPlaying = false
+    private var listAyatGlobal: List<ModelAyat> = emptyList()
+    private var mode = "TEKS"
+    private var qoriId = ""
+    private var textSize = 24f
+    private var textColor = Color.WHITE
+
+    private val audioReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            if (intent?.action == "AUDIO_STATE_UPDATE") {
+                val title = intent.getStringExtra("TITLE") ?: ""
+                if (mode == "TEKS") {
+                    val parts = title.split(" Ayat ")
+                    if (parts.isNotEmpty()) {
+                        val namaSuratBaru = parts[0]
+                        val ayatNumber = parts.getOrNull(1)?.toIntOrNull() ?: 1
+                        if (namaSuratBaru != currentNamaSurah) {
+                            currentNamaSurah = namaSuratBaru
+                            nomorSurahAktif = DataQuran.ambilDataSurah().find { it.nama == namaSuratBaru }?.nomor ?: 1
+                            muatAyatKeUI(nomorSurahAktif, ayatNumber)
+                        } else {
+                            adapterAyat.setHighlight(ayatNumber - 1)
+                            rvAyat.smoothScrollToPosition(ayatNumber - 1)
+                        }
+                    }
+                } else if (mode == "FULL") {
+                    val namaSuratBaru = title.replace(" (Full Surat)", "")
+                    if (namaSuratBaru != currentNamaSurah) {
+                        currentNamaSurah = namaSuratBaru
+                        nomorSurahAktif = DataQuran.ambilDataSurah().find { it.nama == namaSuratBaru }?.nomor ?: 1
+                        muatAyatKeUI(nomorSurahAktif, 0)
+                    }
+                }
+            }
+        }
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_surah)
+
+        nomorSurahAktif = intent.getIntExtra("NOMOR_SURAH", 1)
+        currentNamaSurah = intent.getStringExtra("NAMA_SURAH") ?: "Surah"
+        mode = intent.getStringExtra("MODE") ?: "TEKS"
+        qoriId = intent.getStringExtra("QORI_ID") ?: "Alafasy_128kbps"
+
+        toolbar = findViewById(R.id.toolbarSurah)
+        toolbar.title = currentNamaSurah
+        toolbar.setNavigationOnClickListener { finish() }
+
+        rvAyat = findViewById(R.id.rvAyat)
+        val tvLoading = findViewById<TextView>(R.id.tvLoadingSurah)
+        rvAyat.layoutManager = LinearLayoutManager(this)
+
+        if (mode == "FULL") {
+            findViewById<Button>(R.id.btnNextAyat).visibility = View.GONE
+            findViewById<Button>(R.id.btnPrevAyat).visibility = View.GONE
+        }
+
+        val prefs = getSharedPreferences("AppSettings", MODE_PRIVATE)
+        val ukuran = prefs.getString("ukuran_teks", "Sedang")
+        val warna = prefs.getString("warna_teks", "Putih")
+        textSize = when(ukuran) { "Kecil" -> 18f; "Besar" -> 32f; "Sangat Besar" -> 42f; else -> 24f }
+        textColor = when(warna) { "Kuning" -> Color.YELLOW; "Hijau" -> Color.GREEN; "Biru" -> Color.CYAN; "Merah" -> Color.RED; else -> Color.WHITE }
+
+        muatAyatDariAssets(nomorSurahAktif, tvLoading)
+        setupTombolKontrol()
+    }
+
+    private fun muatAyatDariAssets(nomorSurah: Int, tvLoading: TextView) {
+        lifecycleScope.launch {
+            try {
+                listAyatGlobal = withContext(Dispatchers.IO) {
+                    val hasil = mutableListOf<ModelAyat>()
+                    try {
+                        val jsonString = assets.open("$nomorSurah.json").bufferedReader().use { it.readText() }
+                        val json = JSONObject(jsonString)
+                        val surahKey = nomorSurah.toString()
+                        if (json.has(surahKey)) {
+                            val surahData = json.getJSONObject(surahKey)
+                            val textObj = surahData.getJSONObject("text")
+                            val translationsObj = surahData.getJSONObject("translations").getJSONObject("id").getJSONObject("text")
+                            val tafsirObj = surahData.optJSONObject("tafsir")?.optJSONObject("id")?.optJSONObject("kemenag")?.optJSONObject("text")
+                            val jumlahAyat = surahData.getString("number_of_ayah").toInt()
+                            for (i in 1..jumlahAyat) {
+                                hasil.add(ModelAyat(i, textObj.optString(i.toString(), ""), translationsObj.optString(i.toString(), ""), tafsirObj?.optString(i.toString(), "-") ?: "-"))
+                            }
+                        }
+                    } catch (e: Exception) { e.printStackTrace() }
+                    hasil
+                }
+
+                tvLoading.visibility = View.GONE
+                if (listAyatGlobal.isNotEmpty()) {
+                    adapterAyat = AdapterAyat(listAyatGlobal, textSize, textColor, isHighlightEnabled = (mode == "TEKS"))
+                    rvAyat.adapter = adapterAyat
+                    
+                    val intent = Intent(this@SurahActivity, MusicService::class.java).apply {
+                        putExtra("MODE", mode)
+                        putExtra("QORI_ID", qoriId)
+                        putExtra("START_INDEX", nomorSurah)
+                    }
+                    startService(intent)
+                    isPlaying = true
+                    findViewById<Button>(R.id.btnPlayPauseAyat).text = "JEDA"
+                }
+            } catch (e: Exception) {
+                tvLoading.text = "Error: ${e.message}"
+            }
+        }
+    }
+
+    private fun muatAyatKeUI(nomorSurah: Int, targetAyat: Int) {
+        lifecycleScope.launch {
+            listAyatGlobal = withContext(Dispatchers.IO) {
+                val hasil = mutableListOf<ModelAyat>()
+                try {
+                    val jsonString = assets.open("$nomorSurah.json").bufferedReader().use { it.readText() }
+                    val json = JSONObject(jsonString)
+                    val surahKey = nomorSurah.toString()
+                    if (json.has(surahKey)) {
+                        val surahData = json.getJSONObject(surahKey)
+                        val textObj = surahData.getJSONObject("text")
+                        val translationsObj = surahData.getJSONObject("translations").getJSONObject("id").getJSONObject("text")
+                        val tafsirObj = surahData.optJSONObject("tafsir")?.optJSONObject("id")?.optJSONObject("kemenag")?.optJSONObject("text")
+                        val jumlahAyat = surahData.getString("number_of_ayah").toInt()
+                        for (i in 1..jumlahAyat) {
+                            hasil.add(ModelAyat(i, textObj.optString(i.toString(), ""), translationsObj.optString(i.toString(), ""), tafsirObj?.optString(i.toString(), "-") ?: "-"))
+                        }
+                    }
+                } catch (e: Exception) { e.printStackTrace() }
+                hasil
+            }
+            adapterAyat = AdapterAyat(listAyatGlobal, textSize, textColor, isHighlightEnabled = (mode == "TEKS"))
+            rvAyat.adapter = adapterAyat
+            toolbar.title = currentNamaSurah
+            if (mode == "TEKS" && targetAyat > 0) {
+                adapterAyat.setHighlight(targetAyat - 1)
+                rvAyat.scrollToPosition(targetAyat - 1)
+            }
+        }
+    }
+
+    private fun setupTombolKontrol() {
+        val btnPlayPause = findViewById<Button>(R.id.btnPlayPauseAyat)
+        val btnNextAyat = findViewById<Button>(R.id.btnNextAyat)
+        val btnPrevAyat = findViewById<Button>(R.id.btnPrevAyat)
+        val btnNextSurah = findViewById<Button>(R.id.btnNextSurah)
+        val btnPrevSurah = findViewById<Button>(R.id.btnPrevSurah)
+
+        btnPlayPause.setOnClickListener {
+            if (isPlaying) {
+                startService(Intent(this, MusicService::class.java).apply { action = "PAUSE" })
+                btnPlayPause.text = "PUTAR"
+                isPlaying = false
+            } else {
+                startService(Intent(this, MusicService::class.java).apply { action = "RESUME" })
+                btnPlayPause.text = "JEDA"
+                isPlaying = true
+            }
+        }
+
+        btnNextAyat.setOnClickListener { startService(Intent(this, MusicService::class.java).apply { action = "NEXT" }) }
+        btnPrevAyat.setOnClickListener { startService(Intent(this, MusicService::class.java).apply { action = "PREV" }) }
+
+        btnNextSurah.setOnClickListener {
+            if (nomorSurahAktif < 114) {
+                nomorSurahAktif++
+                currentNamaSurah = DataQuran.ambilDataSurah().find { it.nomor == nomorSurahAktif }?.nama ?: ""
+                muatAyatKeUI(nomorSurahAktif, 1)
+            }
+        }
+        btnPrevSurah.setOnClickListener {
+            if (nomorSurahAktif > 1) {
+                nomorSurahAktif--
+                currentNamaSurah = DataQuran.ambilDataSurah().find { it.nomor == nomorSurahAktif }?.nama ?: ""
+                muatAyatKeUI(nomorSurahAktif, 1)
+            }
+        }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        val filter = IntentFilter("AUDIO_STATE_UPDATE")
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
+            registerReceiver(audioReceiver, filter, Context.RECEIVER_NOT_EXPORTED)
+        } else {
+            registerReceiver(audioReceiver, filter)
+        }
+    }
+
+    override fun onStop() {
+        super.onStop()
+        try { unregisterReceiver(audioReceiver) } catch (e: Exception) {}
+    }
+}

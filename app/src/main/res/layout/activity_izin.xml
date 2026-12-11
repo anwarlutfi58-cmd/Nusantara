@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#0F172A">
+
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/toolbarIzin"
+        android:layout_width="match_parent"
+        android:layout_height="?attr/actionBarSize"
+        android:background="#1E293B"
+        app:title="Pusat Perizinan &amp; Baterai"
+        app:titleTextColor="#F8FAFC"
+        app:navigationIcon="@android:drawable/ic_menu_revert"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/toolbarIzin">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Agar Adzan dan Alarm berbunyi, izinkan semua akses di bawah ini:"
+                android:textColor="#F8FAFC"
+                android:textSize="14sp"
+                android:layout_marginBottom="16dp"/>
+
+            <Button android:id="@+id/btnIzinNotif" android:layout_width="match_parent" android:layout_height="56dp" android:layout_marginBottom="12dp" android:text="1. Izinkan Notifikasi" android:backgroundTint="#3B82F6" />
+            <Button android:id="@+id/btnIzinAlarm" android:layout_width="match_parent" android:layout_height="56dp" android:layout_marginBottom="12dp" android:text="2. Izinkan Alarm Presisi" android:backgroundTint="#8B5CF6" />
+            <Button android:id="@+id/btnIzinBaterai" android:layout_width="match_parent" android:layout_height="56dp" android:layout_marginBottom="12dp" android:text="3. Matikan Optimasi Baterai (Anti Tidur)" android:backgroundTint="#14B8A6" />
+            <Button android:id="@+id/btnAutostart" android:layout_width="match_parent" android:layout_height="56dp" android:layout_marginBottom="12dp" android:text="4. Panduan Autostart (Vivo/Oppo/Xiaomi)" android:backgroundTint="#F59E0B" />
+            <Button android:id="@+id/btnAppLock" android:layout_width="match_parent" android:layout_height="56dp" android:layout_marginBottom="12dp" android:text="5. Panduan Kunci Aplikasi (App Lock)" android:backgroundTint="#EF4444" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="Catatan: Jika tombol tidak berfungsi, HP Anda tidak mendukung tombol pintas. Silakan ikuti panduan teks yang muncul."
+                android:textColor="#94A3B8"
+                android:textSize="12sp"/>
+        </LinearLayout>
+    </ScrollView>
+</androidx.constraintlayout.widget.ConstraintLayout>
