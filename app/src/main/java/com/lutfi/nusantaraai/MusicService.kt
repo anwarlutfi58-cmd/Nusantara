@@ -50,7 +50,7 @@ class MusicService : Service() {
                 jumlahErrorBeruntun++
                 if (jumlahErrorBeruntun >= 5 || currentIndex >= playlistUrls.size - 1) {
                     currentTitle = "Audio tidak dapat diputar. Periksa koneksi internet."
-                    isPlaying = false
+                    this@MusicService.isPlaying = false
                     updateNotification()
                     kirimUpdateKeUI(currentTitle, currentIndex)
                     updatePlaybackState(PlaybackStateCompat.STATE_STOPPED)
