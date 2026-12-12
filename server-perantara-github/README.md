@@ -8,7 +8,7 @@ tidak perlu mengotak-atik situs apa pun.
 ## Cara kerja
 
 1. Workflow `.github/workflows/ambil-lagu-bot.yml` jalan tiap
-   ±30 menit (dan bisa dijalankan manual).
+   ±5 menit (dan bisa dijalankan manual).
 2. `ambil-lagu.mjs` mengambil pesan bot Telegram memakai rahasia
    Actions `TG_BOT_TOKEN` (sudah terpasang di repo; nilainya tidak
    pernah ada di repo, APK, atau log).
@@ -35,7 +35,7 @@ getUpdates akan berebut pesan bot.
 - **Privasi:** repo ini publik. Daftar lagu, tautan Drive, dan
   berkas lagu yang diterbitkan bisa dilihat/diunduh siapa pun yang
   tahu alamatnya. Jangan kirim ke bot lagu yang tidak boleh publik.
-- Lagu baru muncul paling cepat pada jadwal berikutnya (±30 menit,
+- Lagu baru muncul paling cepat pada jadwal berikutnya (±5 menit,
   cron GitHub bisa terlambat). Pesan bot yang belum diambil lebih
   dari ±24 jam dihapus Telegram dan tidak bisa diambil lagi; lagu
   yang sudah masuk daftar/ingatan aplikasi tetap ada.

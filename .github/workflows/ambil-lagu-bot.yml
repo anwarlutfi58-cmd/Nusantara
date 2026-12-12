@@ -6,6 +6,7 @@ name: Ambil Lagu Bot Telegram
 # Telegram sebagai aset Release "lagu-telegram". Aplikasi membaca
 # daftar itu dari repo; pemakai tidak memasukkan token.
 #
+# Jadwal tiap 5 menit (batas tercepat cron GitHub Actions).
 # Catatan: jadwal cron GitHub bisa terlambat beberapa menit dan
 # dinonaktifkan otomatis bila repo tidak aktif 60 hari; jalan manual
 # lewat workflow_dispatch selalu bisa. Pesan bot yang belum diambil
@@ -13,7 +14,7 @@ name: Ambil Lagu Bot Telegram
 
 on:
   schedule:
-    - cron: '*/30 * * * *'
+    - cron: '*/5 * * * *'
   workflow_dispatch:
 
 permissions:
