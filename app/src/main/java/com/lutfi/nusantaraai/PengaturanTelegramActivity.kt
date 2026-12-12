@@ -17,12 +17,16 @@ class PengaturanTelegramActivity : AppCompatActivity() {
         val tvStatus = findViewById<TextView>(R.id.tvStatusToken)
         val etToken = findViewById<EditText>(R.id.etTokenBot)
         fun perbaruiStatus() {
-            tvStatus.text = if (ServerPerantara.sudahDiisi(this))
-                "Server perantara sudah diisi. Musik Karya Saya mengambil lagu lewat server, token tidak perlu diisi."
-            else if (TokenTelegram.sudahDiisi(this))
-                "Token bot sudah tersimpan. Kirim lagu ke bot, lalu buka Musik Karya Saya."
-            else
-                "Token bot belum diisi. Musik Karya Saya belum bisa mengambil lagu dari bot."
+            tvStatus.text = when (ServerPerantara.mode(this)) {
+                ServerPerantara.MODE_SERVER ->
+                    "Server perantara sudah diisi. Musik Karya Saya mengambil lagu lewat server, token tidak perlu diisi."
+                ServerPerantara.MODE_TOKEN ->
+                    "Token manual aktif. Kirim lagu ke bot, lalu buka Musik Karya Saya. " +
+                        "Hapus token untuk kembali ke pengambilan otomatis GitHub."
+                else ->
+                    "Pengambilan otomatis GitHub aktif. Kirim lagu atau tautan Google Drive ke bot, " +
+                        "lagu diambil berkala dan muncul di Musik Karya Saya tanpa mengisi token."
+            }
         }
         perbaruiStatus()
         findViewById<Button>(R.id.btnSimpanToken).setOnClickListener {
@@ -43,7 +47,7 @@ class PengaturanTelegramActivity : AppCompatActivity() {
             ServerPerantara.simpan(this, alamat)
             Toast.makeText(
                 this,
-                if (alamat.isBlank()) "Alamat server perantara dikosongkan, kembali memakai token manual"
+                if (alamat.isBlank()) "Alamat server perantara dikosongkan, kembali ke pengambilan otomatis GitHub"
                 else "Alamat server perantara tersimpan. Musik Karya Saya mengambil lagu lewat server.",
                 Toast.LENGTH_LONG
             ).show()

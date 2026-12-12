@@ -40,11 +40,14 @@ class TelegramRepository(private val context: Context) {
     suspend fun ambilDaftarAlbum(): List<ModelAlbum> = withContext(Dispatchers.IO) {
         val ingatan = bacaIngatan()
         try {
-            val server = ServerPerantara.url(context)
-            if (server.isNotBlank()) {
-                ambilDariServer(server, ingatan)
-            } else {
-                ambilDariBotLangsung(ingatan)
+            when (ServerPerantara.mode(context)) {
+                ServerPerantara.MODE_SERVER -> {
+                    val server = ServerPerantara.url(context)
+                    if (server.isNotBlank()) ambilDariServer(server, ingatan)
+                    else ambilDariRepo(ingatan)
+                }
+                ServerPerantara.MODE_TOKEN -> ambilDariBotLangsung(ingatan)
+                else -> ambilDariRepo(ingatan)
             }
         } catch (e: Exception) {
             // Gagal mengambil yang baru tidak boleh menghilangkan yang lama.
@@ -69,6 +72,26 @@ class TelegramRepository(private val context: Context) {
             if (body.isBlank()) return
             val dariServer = IngatanLagu.baca(body)
             for ((album, daftar) in dariServer) {
+                for (lagu in daftar) IngatanLagu.tambah(ingatan, album, lagu)
+            }
+        }
+    }
+
+    /**
+     * Jalur bawaan: daftar lagu di repo GitHub yang ditulis GitHub
+     * Actions terjadwal (token bot hanya ada sebagai rahasia Actions).
+     * Lagu dari repo digabung ke ingatan; lagu lama tidak dihapus.
+     */
+    private fun ambilDariRepo(ingatan: LinkedHashMap<String, MutableList<ModelLagu>>) {
+        val request = Request.Builder()
+            .url(ServerPerantara.URL_DAFTAR_LAGU_BAWAAN)
+            .header("Cache-Control", "no-cache")
+            .build()
+        client.newCall(request).execute().use { response ->
+            if (!response.isSuccessful) return
+            val body = response.body?.string().orEmpty()
+            if (body.isBlank()) return
+            for ((album, daftar) in IngatanLagu.bacaDaftarRepo(body)) {
                 for (lagu in daftar) IngatanLagu.tambah(ingatan, album, lagu)
             }
         }

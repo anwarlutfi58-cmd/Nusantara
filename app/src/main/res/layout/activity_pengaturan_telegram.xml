@@ -31,7 +31,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
-        android:text="Tempel token bot Telegram Anda di bawah ini, lalu ketuk Simpan Token. Sesudah itu kirim lagu atau tautan Google Drive ke bot, lalu buka menu Musik Karya Saya untuk mengambilnya."
+        android:text="Secara bawaan lagu diambil otomatis lewat GitHub, jadi token tidak perlu diisi. Kirim lagu atau tautan Google Drive ke bot, lalu buka menu Musik Karya Saya. Token manual di bawah ini hanya cadangan bila Anda ingin mengambil langsung dengan token sendiri."
         android:textColor="#94A3B8"
         android:textSize="14sp" />
 
@@ -58,7 +58,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="24dp"
-        android:text="Atau pakai server perantara: tempel alamat servernya di bawah ini, lalu ketuk Simpan Server. Dengan server, token bot dipegang server dan tidak perlu diisi di aplikasi."
+        android:text="Atau pakai server perantara sendiri: tempel alamat servernya di bawah ini, lalu ketuk Simpan Server. Kosongkan alamatnya untuk kembali ke pengambilan otomatis GitHub."
         android:textColor="#94A3B8"
         android:textSize="14sp" />
 

@@ -11,13 +11,11 @@ android {
         applicationId = "com.lutfi.nusantaraai"
         minSdk = 24
         targetSdk = 34
-        versionCode = 32
-        versionName = "1.0.32"
+        versionCode = 33
+        versionName = "1.0.33"
 
         val apiKey = project.findProperty("AI_API_KEY")?.toString() ?: "KODE_API_ANDA_DI_SINI"
         buildConfigField("String", "AI_API_KEY", "\"$apiKey\"")
-        val tgToken = System.getenv("TG_BOT_TOKEN") ?: ""
-        buildConfigField("String", "TG_BOT_TOKEN", "\"$tgToken\"")
     }
 
     signingConfigs {

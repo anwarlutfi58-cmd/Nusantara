@@ -48,6 +48,25 @@ object IngatanLagu {
         return hasil
     }
 
+    /**
+     * Membaca daftar lagu dari repo GitHub yang ditulis GitHub Actions:
+     * objek {"offset":N,"daftar":[{album,lagu:[...]}]}. Format array
+     * lama juga diterima. Hasilnya digabung ke ingatan aplikasi oleh
+     * pemanggil; lagu lama di aplikasi tidak pernah dihapus.
+     */
+    fun bacaDaftarRepo(json: String?): LinkedHashMap<String, MutableList<ModelLagu>> {
+        if (json.isNullOrBlank()) return LinkedHashMap()
+        val bersih = json.trim()
+        if (bersih.startsWith("[")) return baca(bersih)
+        return try {
+            val daftar = JSONObject(bersih).optJSONArray("daftar") ?: return LinkedHashMap()
+            baca(daftar.toString())
+        } catch (e: Exception) {
+            e.printStackTrace()
+            LinkedHashMap()
+        }
+    }
+
     /** Menulis peta album -> daftar lagu menjadi JSON untuk disimpan permanen. */
     fun tulis(ingatan: Map<String, List<ModelLagu>>): String {
         val array = JSONArray()

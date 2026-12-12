@@ -73,6 +73,27 @@ class IngatanLaguTest {
         assertTrue(IngatanLagu.baca("").isEmpty())
     }
 
+    @Test fun daftarRepoGithubTerbacaDanDigabungTanpaMenghapusLama() {
+        val ingatan = IngatanLagu.baca(
+            IngatanLagu.tulis(linkedMapOf("Dari Telegram" to mutableListOf(laguLama())))
+        )
+        val dariRepo = IngatanLagu.bacaDaftarRepo(
+            """{"offset":42,"daftar":[{"album":"Dari Telegram","lagu":[
+                {"judul":"Lagu Repo","link":"https://github.com/anwarlutfi58-cmd/Nusantara/releases/download/lagu-telegram/lagu-abc.mp3","tipe":"telegram"},
+                {"judul":"Lagu Drive","link":"https://drive.google.com/file/d/ABCDEFGHIJ123/view","tipe":"drive"}
+            ]}]}"""
+        )
+        for ((album, daftar) in dariRepo) {
+            for (lagu in daftar) IngatanLagu.tambah(ingatan, album, lagu)
+        }
+        assertEquals(
+            listOf("Lagu Lama", "Lagu Repo", "Lagu Drive"),
+            ingatan["Dari Telegram"]!!.map { it.judul }
+        )
+        assertTrue(IngatanLagu.bacaDaftarRepo("bukan json").isEmpty())
+        assertTrue(IngatanLagu.bacaDaftarRepo(null).isEmpty())
+    }
+
     @Test fun tunaijiAdaDiModeSuratDanModeAyat() {
         val ayat = DataQori.QORI_AYAT_ONLY.first { it.nama.contains("Tunaiji") }
         assertEquals("https://everyayah.com/data/khalefa_al_tunaiji_64kbps/", ayat.linkPerAyat)
