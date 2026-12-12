@@ -23,6 +23,15 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 export const BATAS_BERKAS = 20_000_000;
+export const ALBUM_BAWAAN = "Koleksi Lagu";
+export function namaAlbumBersih(album) {
+  const bersih = (album || "").trim();
+  return !bersih || bersih === "Dari Telegram" ? ALBUM_BAWAAN : bersih;
+}
+export function judulBersih(judul) {
+  const bersih = (judul || "").trim();
+  return !bersih || bersih === "Lagu dari Telegram" || bersih === "Lagu dari Google Drive" ? "Lagu" : bersih;
+}
 const EKSTENSI_AUDIO = [".mp3", ".m4a", ".ogg", ".opus", ".wav", ".flac", ".aac", ".amr"];
 export const TAG_RELEASE_LAGU = "lagu-telegram";
 export const URL_DASAR_ASSET =
@@ -85,12 +94,12 @@ export function parseUpdate(update) {
   if (!fileId) {
     const tautan = cariTautanDrive(isi);
     if (!tautan) return null;
-    const judul = isi.replace(tautan, "").replace(/\|/g, " ").trim() || "Lagu dari Google Drive";
-    return { album: "Dari Telegram", lagu: { judul, link: tautan, tipe: "drive" } };
+    const judul = judulBersih(isi.replace(tautan, "").replace(/\|/g, " ").trim());
+    return { album: ALBUM_BAWAAN, lagu: { judul, link: tautan, tipe: "drive" } };
   }
   const judul = judulBerkas.replace(/\.[^.]*$/, "").replace(/_/g, " ").trim() ||
-    caption.trim() || "Lagu dari Telegram";
-  return { album: "Dari Telegram", lagu: { judul, link: `telegram:${fileId}`, tipe: "telegram" } };
+    judulBersih(caption.trim());
+  return { album: ALBUM_BAWAAN, lagu: { judul, link: `telegram:${fileId}`, tipe: "telegram" } };
 }
 
 export function kunciIdentitas(link) {
@@ -115,13 +124,13 @@ export function bacaKeadaan(json) {
   const bersih = [];
   for (const albumObj of keadaan.daftar) {
     if (!albumObj || !Array.isArray(albumObj.lagu)) continue;
-    const album = albumObj.album || "Dari Telegram";
+    const album = namaAlbumBersih(albumObj.album);
     let tujuan = bersih.find((a) => a.album === album);
     if (!tujuan) { tujuan = { album, lagu: [] }; bersih.push(tujuan); }
     for (const lagu of albumObj.lagu) {
       if (!lagu || !lagu.link) continue;
       if (tujuan.lagu.some((l) => kunciIdentitas(l.link) === kunciIdentitas(lagu.link))) continue;
-      tujuan.lagu.push({ judul: lagu.judul || "Lagu dari Telegram", link: lagu.link, tipe: lagu.tipe || "telegram" });
+      tujuan.lagu.push({ judul: judulBersih(lagu.judul), link: lagu.link, tipe: lagu.tipe || "telegram" });
     }
   }
   keadaan.daftar = bersih.filter((a) => a.lagu.length > 0);
@@ -129,7 +138,7 @@ export function bacaKeadaan(json) {
 }
 
 export function tambahLagu(keadaan, album, lagu) {
-  const namaAlbum = album || "Dari Telegram";
+  const namaAlbum = namaAlbumBersih(album);
   let tujuan = keadaan.daftar.find((a) => a.album === namaAlbum);
   if (!tujuan) { tujuan = { album: namaAlbum, lagu: [] }; keadaan.daftar.push(tujuan); }
   const kunci = kunciIdentitas(lagu.link);
@@ -140,7 +149,7 @@ export function tambahLagu(keadaan, album, lagu) {
     kunciIdentitas(l.link) === kunci ||
     (sidik && l.link.startsWith(URL_DASAR_ASSET) && l.link.slice(URL_DASAR_ASSET.length).startsWith(sidik.split(".")[0])));
   if (sudahAda) return false;
-  tujuan.lagu.push(lagu);
+  tujuan.lagu.push({ ...lagu, judul: judulBersih(lagu.judul) });
   return true;
 }
 

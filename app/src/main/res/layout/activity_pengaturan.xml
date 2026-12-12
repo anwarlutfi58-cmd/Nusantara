@@ -289,12 +289,6 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <Button
-            android:id="@+id/btnTokenTelegram"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Token Bot Telegram"
-            android:contentDescription="Pengaturan token bot Telegram untuk Musik Karya Saya" />
 
         <Button
                 android:id="@+id/btnCekUpdate"

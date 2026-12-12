@@ -96,12 +96,8 @@ jobs:
           body: |
             Nusantara AI v${{ env.VERSI }}
 
-            Nusantara AI update kali ini: Musik Karya Saya kini mengambil lagu
-            dari bot Telegram secara otomatis lewat GitHub, jadi pemakai tidak
-            perlu memasukkan token bot dan tidak perlu mendaftar server apa pun.
-            Kirim lagu atau tautan Google Drive ke bot, lagu diambil berkala
-            dan muncul di Musik Karya Saya. Lagu lama yang pernah masuk tetap
-            diingat aplikasi. Catatan jujur: daftar lagu dan berkas lagu dari
-            bot diterbitkan di repo publik ini, jadi bisa dilihat siapa pun
-            yang tahu alamatnya; jangan kirim lagu yang tidak boleh publik.
+            Nusantara AI update kali ini: tampilan Musik Karya Saya dan
+            Pengaturan dirapikan. Keterangan yang tidak penting dihilangkan,
+            lagu lama yang pernah masuk tetap diingat aplikasi, dan lagu baru
+            tetap muncul otomatis di Musik Karya Saya.
           files: Nusantara-AI-v${{ env.VERSI }}.apk

@@ -68,15 +68,15 @@ object TelegramParser {
             // berkas lagu diambil aplikasi dari Drive.
             val tautanDrive = DriveLink.cariDiTeks(isi) ?: return null
             val judulDariTeks = isi.replace(tautanDrive, "").replace("|", " ")
-                .trim().ifBlank { "Lagu dari Google Drive" }
-            return LaguTelegram("Dari Telegram", ModelLagu(judulDariTeks, tautanDrive, "drive"))
+                .trim().ifBlank { "Lagu" }
+            return LaguTelegram(IngatanLagu.ALBUM_BAWAAN, ModelLagu(judulDariTeks, tautanDrive, "drive"))
         }
         val judul = judulBerkas
             .substringBeforeLast(".")
             .replace('_', ' ')
             .trim()
             .ifBlank { caption.trim() }
-            .ifBlank { "Lagu dari Telegram" }
-        return LaguTelegram("Dari Telegram", ModelLagu(judul, "telegram:$fileId", "telegram"))
+            .ifBlank { "Lagu" }
+        return LaguTelegram(IngatanLagu.ALBUM_BAWAAN, ModelLagu(judul, "telegram:$fileId", "telegram"))
     }
 }

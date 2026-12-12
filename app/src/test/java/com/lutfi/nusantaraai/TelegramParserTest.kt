@@ -9,7 +9,7 @@ class TelegramParserTest {
     @Test fun audioTanpaCaptionDiterima() {
         val u = JSONObject("""{"message":{"audio":{"file_id":"F1","title":"Lagu Saya","file_name":"lagu.mp3"}}}""")
         val h = TelegramParser.parseUpdate(u)!!
-        assertEquals("Dari Telegram", h.album)
+        assertEquals("Koleksi Lagu", h.album)
         assertEquals("Lagu Saya", h.lagu.judul)
         assertEquals("telegram:F1", h.lagu.link)
     }

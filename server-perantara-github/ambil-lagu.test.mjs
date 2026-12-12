@@ -18,6 +18,7 @@ function fetchTiruan(updates) {
 test("pesan audio, dokumen, dan tautan Drive terbaca", () => {
   const audio = parseUpdate({ update_id: 1, message: { audio: { file_id: "F1", title: "Lagu Satu" } } });
   assert.equal(audio.lagu.link, "telegram:F1");
+  assert.equal(audio.album, "Koleksi Lagu");
   const dokumen = parseUpdate({ update_id: 2, message: { document: { file_id: "F2", file_name: "lagu-dua.mp3", mime_type: "application/octet-stream" } } });
   assert.equal(dokumen.lagu.judul, "lagu-dua");
   const drive = parseUpdate({ update_id: 3, message: { text: "Judulku https://drive.google.com/file/d/ABCDEFGHIJ123/view?usp=sharing" } });

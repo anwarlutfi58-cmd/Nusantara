@@ -20,7 +20,7 @@
         android:id="@+id/tvLoadingMusik"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Memuat daftar lagu dari Telegram..."
+        android:text="Memuat daftar lagu..."
         android:textColor="#94A3B8"
         android:textSize="14sp"
         android:visibility="gone"
@@ -29,14 +29,6 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <Button
-        android:id="@+id/btnImporLagu"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_margin="8dp"
-        android:text="Impor lagu dari berkas"
-        android:contentDescription="Impor lagu dari berkas, misalnya dari folder unduhan Telegram"
-        app:layout_constraintTop_toBottomOf="@id/toolbarMusik" />
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvAlbum"
@@ -44,6 +36,6 @@
         android:layout_height="0dp"
         android:padding="8dp"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/btnImporLagu" />
+        app:layout_constraintTop_toBottomOf="@id/toolbarMusik" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

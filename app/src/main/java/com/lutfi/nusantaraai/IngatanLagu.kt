@@ -16,6 +16,22 @@ import org.json.JSONObject
  */
 object IngatanLagu {
 
+    /** Nama album bawaan yang netral untuk ditampilkan ke pengguna. */
+    const val ALBUM_BAWAAN = "Koleksi Lagu"
+
+    /** Nama album lama yang menyebut sumber lagu diganti nama netral. */
+    fun namaAlbumBersih(album: String): String {
+        val bersih = album.trim()
+        return if (bersih.isBlank() || bersih == "Dari Telegram") ALBUM_BAWAAN else bersih
+    }
+
+    /** Judul bawaan lama yang menyebut sumber lagu diganti judul netral. */
+    fun judulBersih(judul: String): String {
+        val bersih = judul.trim()
+        return if (bersih.isBlank() || bersih == "Lagu dari Telegram" ||
+            bersih == "Lagu dari Google Drive") "Lagu" else bersih
+    }
+
     /** Membaca JSON ingatan menjadi peta album -> daftar lagu. Toleran terhadap data rusak. */
     fun baca(json: String?): LinkedHashMap<String, MutableList<ModelLagu>> {
         val hasil = LinkedHashMap<String, MutableList<ModelLagu>>()
@@ -24,7 +40,7 @@ object IngatanLagu {
             val array = JSONArray(json)
             for (i in 0 until array.length()) {
                 val albumObj = array.optJSONObject(i) ?: continue
-                val namaAlbum = albumObj.optString("album").ifBlank { "Dari Telegram" }
+                val namaAlbum = namaAlbumBersih(albumObj.optString("album"))
                 val daftar = hasil.getOrPut(namaAlbum) { mutableListOf() }
                 val laguArray = albumObj.optJSONArray("lagu") ?: continue
                 for (j in 0 until laguArray.length()) {
@@ -32,7 +48,7 @@ object IngatanLagu {
                     val link = laguObj.optString("link")
                     if (link.isBlank()) continue
                     val lagu = ModelLagu(
-                        judul = laguObj.optString("judul").ifBlank { "Lagu dari Telegram" },
+                        judul = judulBersih(laguObj.optString("judul")),
                         link = link,
                         tipe = laguObj.optString("tipe").ifBlank { "telegram" }
                     )
@@ -95,11 +111,11 @@ object IngatanLagu {
         album: String,
         lagu: ModelLagu
     ): Boolean {
-        val namaAlbum = album.ifBlank { "Dari Telegram" }
+        val namaAlbum = namaAlbumBersih(album)
         val daftar = ingatan.getOrPut(namaAlbum) { mutableListOf() }
         val kunci = kunciIdentitas(lagu.link)
         if (daftar.any { kunciIdentitas(it.link) == kunci }) return false
-        daftar.add(lagu)
+        daftar.add(lagu.copy(judul = judulBersih(lagu.judul)))
         return true
     }
 

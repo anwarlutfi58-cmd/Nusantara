@@ -18,8 +18,8 @@ class IngatanLaguTest {
         )
         // Seolah aplikasi ditutup lalu dibuka lagi: simpan JSON, baca kembali.
         val dimuatUlang = IngatanLagu.baca(IngatanLagu.tulis(ingatan))
-        assertEquals(1, dimuatUlang["Dari Telegram"]!!.size)
-        assertEquals("Lagu Lama", dimuatUlang["Dari Telegram"]!![0].judul)
+        assertEquals(1, dimuatUlang["Koleksi Lagu"]!!.size)
+        assertEquals("Lagu Lama", dimuatUlang["Koleksi Lagu"]!![0].judul)
         assertEquals(1, dimuatUlang["Albumku"]!!.size)
     }
 
@@ -40,7 +40,7 @@ class IngatanLaguTest {
         )
         assertEquals(
             listOf("Lagu Lama", "Lagu Baru"),
-            ingatan["Dari Telegram"]!!.map { it.judul }
+            ingatan["Koleksi Lagu"]!!.map { it.judul }
         )
     }
 
@@ -58,13 +58,13 @@ class IngatanLaguTest {
                 ModelLagu("A lagi", "https://drive.google.com/open?id=ABCDEFGHIJ123", "drive")
             )
         )
-        assertEquals(1, ingatan["Dari Telegram"]!!.size)
+        assertEquals(1, ingatan["Koleksi Lagu"]!!.size)
     }
 
     @Test fun cacheLamaFormatSebelumnyaTetapTerbaca() {
         val cacheLama = """[{"album":"Dari Telegram","lagu":[{"judul":"Lagu Lama","link":"telegram:F1","tipe":"telegram"}]}]"""
         val ingatan = IngatanLagu.baca(cacheLama)
-        assertEquals("Lagu Lama", ingatan["Dari Telegram"]!![0].judul)
+        assertEquals("Lagu Lama", ingatan["Koleksi Lagu"]!![0].judul)
     }
 
     @Test fun ingatanRusakTidakMembuatCrash() {
@@ -88,7 +88,7 @@ class IngatanLaguTest {
         }
         assertEquals(
             listOf("Lagu Lama", "Lagu Repo", "Lagu Drive"),
-            ingatan["Dari Telegram"]!!.map { it.judul }
+            ingatan["Koleksi Lagu"]!!.map { it.judul }
         )
         assertTrue(IngatanLagu.bacaDaftarRepo("bukan json").isEmpty())
         assertTrue(IngatanLagu.bacaDaftarRepo(null).isEmpty())

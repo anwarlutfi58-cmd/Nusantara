@@ -41,9 +41,6 @@ class PengaturanActivity : AppCompatActivity() {
             startActivity(Intent(this, PengaturanPenyimpananActivity::class.java))
         }
 
-        findViewById<Button>(R.id.btnTokenTelegram).setOnClickListener {
-            startActivity(Intent(this, PengaturanTelegramActivity::class.java))
-        }
         findViewById<Button>(R.id.btnCekUpdate).setOnClickListener {
             lifecycleScope.launch {
                 UpdateManager(this@PengaturanActivity).cekDanUnduhUpdate()

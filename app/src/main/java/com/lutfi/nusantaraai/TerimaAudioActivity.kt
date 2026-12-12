@@ -42,9 +42,9 @@ class TerimaAudioActivity : AppCompatActivity() {
         }
 
         val pesan = when {
-            tersimpan == 1 -> "Lagu $judulTerakhir tersimpan di Musik Karya Saya, album Dari Telegram"
-            tersimpan > 1 -> "$tersimpan lagu tersimpan di Musik Karya Saya, album Dari Telegram"
-            else -> "Berkas audio tidak dapat diterima. Coba bagikan ulang dari Telegram."
+            tersimpan == 1 -> "Lagu $judulTerakhir tersimpan di Musik Karya Saya"
+            tersimpan > 1 -> "$tersimpan lagu tersimpan di Musik Karya Saya"
+            else -> "Berkas audio tidak dapat diterima. Coba bagikan ulang."
         }
         Toast.makeText(this, pesan, Toast.LENGTH_LONG).show()
         startActivity(Intent(this, MusikActivity::class.java))
@@ -83,7 +83,7 @@ class TerimaAudioActivity : AppCompatActivity() {
             if (tujuan.length() == 0L) { tujuan.delete(); return null }
 
             val judul = aman.substringBeforeLast(".").replace('_', ' ').trim()
-                .ifBlank { "Lagu dari Telegram" }
+                .ifBlank { "Lagu" }
             catatKeCache(judul, tujuan.absolutePath)
             judul
         } catch (e: Exception) {
@@ -95,7 +95,7 @@ class TerimaAudioActivity : AppCompatActivity() {
     private fun catatKeCache(judul: String, path: String) {
         val prefs = getSharedPreferences("AppSettings", MODE_PRIVATE)
         val ingatan = IngatanLagu.baca(prefs.getString("cache_daftar_lagu", "[]"))
-        IngatanLagu.tambah(ingatan, "Dari Telegram", ModelLagu(judul, path, "lokal"))
+        IngatanLagu.tambah(ingatan, IngatanLagu.ALBUM_BAWAAN, ModelLagu(judul, path, "lokal"))
         prefs.edit().putString("cache_daftar_lagu", IngatanLagu.tulis(ingatan)).commit()
     }
 }

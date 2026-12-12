@@ -28,7 +28,7 @@ class DriveLinkTest {
         val u = JSONObject(
             "{\"message\":{\"text\":\"Lagu baruku https://drive.google.com/file/d/$id/view?usp=sharing\"}}")
         val h = TelegramParser.parseUpdate(u)!!
-        assertEquals("Dari Telegram", h.album)
+        assertEquals("Koleksi Lagu", h.album)
         assertEquals("drive", h.lagu.tipe)
         assertEquals("Lagu baruku", h.lagu.judul)
     }
