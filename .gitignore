@@ -16,3 +16,7 @@ local.properties
 .tanda-tangan/
 kunci.p12
 sandi.properties
+.env
+.env.*
+.dev.vars
+.dev.vars.*

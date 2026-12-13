@@ -22,6 +22,46 @@ jobs:
       - name: Ambil kode sumber
         uses: actions/checkout@v4
 
+      - name: Daftar periksa keamanan MASVS (syarat rilis)
+        run: |
+          set -e
+          gagal=0
+          # 1. Pemindaian pola rahasia: token/kunci tidak boleh tertanam di repo.
+          for pola in '[0-9]{8,10}:AA[A-Za-z0-9_-]{30,}' 'gh[pousr]_[A-Za-z0-9]{30,}' 'github_pat_[A-Za-z0-9_]{20,}' 'AIza[A-Za-z0-9_-]{30,}' 'AKIA[0-9A-Z]{16}' 'BEGIN [A-Z ]*PRIVATE KEY'; do
+            if grep -rIlE --exclude-dir=.git -e "$pola" . | grep -q .; then
+              echo "::error::Pola rahasia ditemukan di repo (pola: $pola). Rilis dihentikan."
+              grep -rIlE --exclude-dir=.git -e "$pola" . || true
+              gagal=1
+            fi
+          done
+          # 2. Kunci tanda tangan tidak boleh ter-commit; .gitignore wajib menutupnya.
+          if git ls-files | grep -qE '(^|/)\.tanda-tangan/|\.(keystore|jks|p12)$|(^|/)sandi\.properties$|(^|/)\.env|(^|/)\.dev\.vars'; then
+            echo "::error::Berkas rahasia ter-commit. Rilis dihentikan."; gagal=1
+          fi
+          for tutup in '.tanda-tangan/' 'kunci.p12' 'sandi.properties' '.env' '.dev.vars'; do
+            grep -qxF "$tutup" .gitignore || { echo "::error::.gitignore tidak menutup $tutup"; gagal=1; }
+          done
+          # 3. Manifest: backup mati, cleartext mati, aturan terpasang.
+          M=app/src/main/AndroidManifest.xml
+          grep -q 'android:allowBackup="false"' "$M" || { echo "::error::allowBackup harus false"; gagal=1; }
+          grep -q 'android:usesCleartextTraffic="false"' "$M" || { echo "::error::usesCleartextTraffic harus false"; gagal=1; }
+          grep -q 'android:fullBackupContent="@xml/backup_rules"' "$M" || { echo "::error::backup_rules belum terpasang"; gagal=1; }
+          grep -q 'android:dataExtractionRules="@xml/data_extraction_rules"' "$M" || { echo "::error::data_extraction_rules belum terpasang"; gagal=1; }
+          grep -q 'android:networkSecurityConfig="@xml/network_security_config"' "$M" || { echo "::error::network_security_config belum terpasang"; gagal=1; }
+          grep -q 'cleartextTrafficPermitted="false"' app/src/main/res/xml/network_security_config.xml || { echo "::error::cleartext belum dilarang di network config"; gagal=1; }
+          # 4. Izin minimal: izin tak terpakai dilarang kembali.
+          for izin in BLUETOOTH_CONNECT READ_MEDIA_AUDIO READ_EXTERNAL_STORAGE REQUEST_IGNORE_BATTERY_OPTIMIZATIONS; do
+            if grep -q "android.permission.$izin" "$M"; then echo "::error::Izin tak terpakai $izin ada lagi di manifest"; gagal=1; fi
+          done
+          # 5. Komponen exported hanya tiga yang beralasan.
+          JUMLAH=$(grep -c 'android:exported="true"' "$M" || true)
+          if [ "$JUMLAH" != "3" ]; then echo "::error::Komponen exported=true berjumlah $JUMLAH, harus tepat 3 (launcher, terima audio, boot)"; gagal=1; fi
+          for nama in SplashActivity TerimaAudioActivity BootReceiver; do
+            grep -A1 "android:name=\".$nama\"" "$M" | grep -q 'android:exported="true"' || { echo "::error::$nama harus exported=true"; gagal=1; }
+          done
+          if [ "$gagal" != "0" ]; then echo "Daftar periksa MASVS GAGAL. APK tidak dibangun/diterbitkan."; exit 1; fi
+          echo "Daftar periksa MASVS lulus: rahasia bersih, backup mati, cleartext mati, izin minimal, exported terkendali."
+
       - name: Periksa secret tanda tangan (gagal keras bila kosong)
         env:
           PLA_KEYSTORE_BASE64: ${{ secrets.PLA_KEYSTORE_BASE64 }}
@@ -96,8 +136,8 @@ jobs:
           body: |
             Nusantara AI v${{ env.VERSI }}
 
-            Nusantara AI update kali ini: tampilan Musik Karya Saya dan
-            Pengaturan dirapikan. Keterangan yang tidak penting dihilangkan,
-            lagu lama yang pernah masuk tetap diingat aplikasi, dan lagu baru
-            tetap muncul otomatis di Musik Karya Saya.
+            Nusantara AI update kali ini: keamanan aplikasi diperketat.
+            Backup data dimatikan, koneksi tanpa enkripsi dilarang, izin
+            yang tidak dipakai dihapus, dan pemeriksaan keamanan otomatis
+            ditambahkan sebelum setiap rilis.
           files: Nusantara-AI-v${{ env.VERSI }}.apk
