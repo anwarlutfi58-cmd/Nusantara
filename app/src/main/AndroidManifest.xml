@@ -58,6 +58,8 @@
         <activity android:name=".QuranActivity" />
         <activity android:name=".SurahActivity" />
         <activity android:name=".DoaActivity" />
+        <activity android:name=".DoaKelompokActivity" />
+        <activity android:name=".DoaDetailActivity" />
         <activity android:name=".MusikActivity" />
         <activity android:name=".TerimaAudioActivity" android:exported="true"
             android:label="Simpan ke Musik Karya Saya">

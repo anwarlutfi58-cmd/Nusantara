@@ -84,7 +84,6 @@ class MusicService : Service() {
                       PlaybackStateCompat.ACTION_PLAY or
                       PlaybackStateCompat.ACTION_PAUSE or
                       PlaybackStateCompat.ACTION_SKIP_TO_NEXT or
-                      PlaybackStateCompat.ACTION_SKIP_TO_PREVIOUS or
                       PlaybackStateCompat.ACTION_STOP
 
         mediaSession?.setPlaybackState(
@@ -326,30 +325,13 @@ class MusicService : Service() {
     }
 
     private fun updateNotification() {
-        val playPauseAction = if (isPlaying) "PAUSE" else "RESUME"
-        val playPauseIntent = Intent(this, MusicService::class.java).apply { action = playPauseAction }
-        val playPausePending = PendingIntent.getService(this, 1, playPauseIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-        val playPauseIcon = if (isPlaying) android.R.drawable.ic_media_pause else android.R.drawable.ic_media_play
-        val playPauseText = if (isPlaying) "Jeda" else "Putar"
-
-        val nextIntent = Intent(this, MusicService::class.java).apply { action = "NEXT" }
-        val nextPending = PendingIntent.getService(this, 2, nextIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-
-        val stopIntent = Intent(this, MusicService::class.java).apply { action = "STOP" }
-        val stopPending = PendingIntent.getService(this, 3, stopIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-
-        val notification = NotificationCompat.Builder(this, CHANNEL_ID)
-            .setContentTitle("Memutar Audio")
-            .setContentText(currentTitle)
-            .setSmallIcon(android.R.drawable.ic_media_play)
-            .setOngoing(isPlaying)
-            .addAction(playPauseIcon, playPauseText, playPausePending)
-            .addAction(android.R.drawable.ic_media_next, "Berikutnya", nextPending)
-            .addAction(android.R.drawable.ic_menu_close_clear_cancel, "Tutup", stopPending)
-            .setPriority(NotificationCompat.PRIORITY_LOW)
-            .setDeleteIntent(stopPending)
-            .build()
-
+        mediaSession?.setMetadata(
+            android.support.v4.media.MediaMetadataCompat.Builder()
+                .putString(android.support.v4.media.MediaMetadataCompat.METADATA_KEY_TITLE, currentTitle)
+                .putString(android.support.v4.media.MediaMetadataCompat.METADATA_KEY_ARTIST, "Nusantara AI")
+                .build()
+        )
+        val notification = NotifikasiPemutaran.buat(this, currentTitle, isPlaying, mediaSession)
         startForeground(NOTIF_ID, notification)
     }
 

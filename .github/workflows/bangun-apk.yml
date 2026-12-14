@@ -136,8 +136,9 @@ jobs:
           body: |
             Nusantara AI v${{ env.VERSI }}
 
-            Nusantara AI update kali ini: keamanan aplikasi diperketat.
-            Backup data dimatikan, koneksi tanpa enkripsi dilarang, izin
-            yang tidak dipakai dihapus, dan pemeriksaan keamanan otomatis
-            ditambahkan sebelum setiap rilis.
+            Nusantara AI update kali ini: kumpulan doa disusun berkelompok
+            seperti daftar menu dan dilengkapi doa-doa ma'tsur dari
+            Al-Qur'an dan hadis beserta sumbernya, dan notifikasi
+            pemutaran Al-Qur'an kini hanya berisi tombol Putar/Jeda,
+            Berikutnya, dan Tutup.
           files: Nusantara-AI-v${{ env.VERSI }}.apk
