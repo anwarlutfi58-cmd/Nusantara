@@ -35,7 +35,7 @@ class AdapterMenuDoa(
         // Satu pengumuman per baris untuk TalkBack/CSR.
         holder.itemView.contentDescription =
             if (keterangan.isBlank()) judul else "$judul, $keterangan"
-        holder.itemView.setOnClickListener { saatDiketuk(holder.bindingAdapterPosition) }
+        holder.itemView.setOnClickListener { saatDiketuk(holder.adapterPosition) }
     }
 
     override fun getItemCount(): Int = daftar.size
