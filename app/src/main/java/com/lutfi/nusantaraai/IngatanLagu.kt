@@ -124,7 +124,8 @@ object IngatanLagu {
         val indeksLama = daftar.indexOfFirst {
             kunciIdentitas(it.link) == kunci ||
                 (lagu.id.isNotBlank() && it.id == lagu.id) ||
-                (it.id.isNotBlank() && kunciIdentitas(it.link) == it.id)
+                (lagu.id.isNotBlank() && kunciIdentitas(it.link) == lagu.id) ||
+                (it.id.isNotBlank() && kunci == it.id)
         }
         if (indeksLama >= 0) {
             // Lagu yang sama: perbarui link ke bentuk terenkripsi
