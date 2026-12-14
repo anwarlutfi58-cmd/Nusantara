@@ -462,5 +462,189 @@ object DataDoa {
             "Ya Allah, sesungguhnya aku memohon kepada-Mu kebaikan angin ini dan berlindung kepada-Mu dari keburukannya.",
             "HR. Muslim no. 899"
         ),
+        ModelDoa(
+            "Doa Harian",
+            "Doa Berpakaian",
+            "اَلْحَمْدُ لِلّٰهِ الَّذِيْ كَسَانِيْ هٰذَا وَرَزَقَنِيْهِ مِنْ غَيْرِ حَوْلٍ مِنِّيْ وَلَا قُوَّةٍ",
+            "Alhamdulillahilladzi kasani hadza wa razaqanihi min ghairi haulin minni wa la quwwah",
+            "Segala puji bagi Allah yang memberiku pakaian ini dan menganugerahkannya kepadaku tanpa daya dan kekuatan dariku.",
+            "HR. Abu Dawud no. 4023 dan Tirmidzi no. 3458"
+        ),
+        ModelDoa(
+            "Doa Harian",
+            "Doa Ketika Bersin",
+            "اَلْحَمْدُ لِلّٰهِ",
+            "Alhamdulillah",
+            "Segala puji bagi Allah. (Yang mendengar menjawab: Yarhamukallah — semoga Allah merahmatimu; lalu dijawab: Yahdikumullah wa yushlih balakum — semoga Allah memberi kalian petunjuk dan memperbaiki keadaan kalian.)",
+            "HR. Bukhari no. 6224"
+        ),
+        ModelDoa(
+            "Doa Harian",
+            "Doa Berbuka Puasa",
+            "ذَهَبَ الظَّمَأُ وَابْتَلَّتِ الْعُرُوْقُ وَثَبَتَ الْأَجْرُ إِنْ شَاءَ اللّٰهُ",
+            "Dzahabazh zhama'u wabtallatil 'uruqu wa tsabatal ajru insya Allah",
+            "Telah hilang dahaga, urat-urat telah basah, dan pahala telah tetap, insya Allah.",
+            "HR. Abu Dawud no. 2357"
+        ),
+        ModelDoa(
+            "Doa Harian",
+            "Doa Kafarat Majelis",
+            "سُبْحَانَكَ اللّٰهُمَّ وَبِحَمْدِكَ، أَشْهَدُ أَنْ لَا إِلٰهَ إِلَّا أَنْتَ، أَسْتَغْفِرُكَ وَأَتُوْبُ إِلَيْكَ",
+            "Subhanakallahumma wa bihamdika, asyhadu an la ilaha illa anta, astaghfiruka wa atubu ilaik",
+            "Mahasuci Engkau ya Allah dan dengan memuji-Mu, aku bersaksi tiada tuhan selain Engkau, aku memohon ampun dan bertobat kepada-Mu.",
+            "HR. Tirmidzi no. 3433"
+        ),
+        ModelDoa(
+            "Doa Harian",
+            "Doa Melihat Orang Tertimpa Musibah",
+            "اَلْحَمْدُ لِلّٰهِ الَّذِيْ عَافَانِيْ مِمَّا ابْتَلَاكَ بِهِ وَفَضَّلَنِيْ عَلَى كَثِيْرٍ مِمَّنْ خَلَقَ تَفْضِيْلًا",
+            "Alhamdulillahilladzi 'afani mimmabtalaka bihi wa faddhalani 'ala katsirin mimman khalaqa tafdhila",
+            "Segala puji bagi Allah yang menyelamatkanku dari musibah yang menimpamu dan melebihkanku atas banyak makhluk-Nya.",
+            "HR. Tirmidzi no. 3431"
+        ),
+        ModelDoa(
+            "Doa Harian",
+            "Doa Ziarah Kubur",
+            "السَّلَامُ عَلَيْكُمْ أَهْلَ الدِّيَارِ مِنَ الْمُؤْمِنِيْنَ وَالْمُسْلِمِيْنَ، وَإِنَّا إِنْ شَاءَ اللّٰهُ بِكُمْ لَلَاحِقُوْنَ، نَسْأَلُ اللّٰهَ لَنَا وَلَكُمُ الْعَافِيَةَ",
+            "Assalamu 'alaikum ahlad diyari minal mu'minina wal muslimin, wa inna insya Allahu bikum lalahiqun, nas'alullaha lana wa lakumul 'afiyah",
+            "Keselamatan atas kalian, wahai penghuni kubur dari kalangan mukminin dan muslimin. Kami insya Allah akan menyusul kalian. Kami memohon kepada Allah keselamatan untuk kami dan kalian.",
+            "HR. Muslim no. 974"
+        ),
+        ModelDoa(
+            "Doa Salat dan Masjid",
+            "Doa Menjawab Azan",
+            "اَللّٰهُمَّ رَبَّ هٰذِهِ الدَّعْوَةِ التَّامَّةِ وَالصَّلَاةِ الْقَائِمَةِ، آتِ مُحَمَّدًا الْوَسِيْلَةَ وَالْفَضِيْلَةَ، وَابْعَثْهُ مَقَامًا مَحْمُوْدًا الَّذِيْ وَعَدْتَهُ",
+            "Allahumma rabba hadzihid da'watit tammah wash shalatil qa'imah, ati Muhammadanil wasilata wal fadhilah, wab'atshu maqamam mahmudanilladzi wa'adtah",
+            "Ya Allah, Tuhan seruan yang sempurna ini dan salat yang ditegakkan, berilah Muhammad wasilah dan keutamaan, dan bangkitkanlah ia pada kedudukan terpuji yang Engkau janjikan.",
+            "HR. Bukhari no. 614"
+        ),
+        ModelDoa(
+            "Doa Salat dan Masjid",
+            "Doa I'tidal",
+            "سَمِعَ اللّٰهُ لِمَنْ حَمِدَهُ، رَبَّنَا وَلَكَ الْحَمْدُ حَمْدًا كَثِيْرًا طَيِّبًا مُبَارَكًا فِيْهِ",
+            "Sami'allahu liman hamidah, rabbana wa lakal hamdu hamdan katsiran thayyiban mubarakan fih",
+            "Allah mendengar orang yang memuji-Nya. Ya Tuhan kami, bagi-Mu segala puji, pujian yang banyak, baik, dan diberkahi.",
+            "HR. Bukhari no. 799"
+        ),
+        ModelDoa(
+            "Doa Salat dan Masjid",
+            "Doa Duduk Antara Dua Sujud",
+            "اَللّٰهُمَّ اغْفِرْ لِيْ وَارْحَمْنِيْ وَاجْبُرْنِيْ وَارْفَعْنِيْ وَاهْدِنِيْ وَعَافِنِيْ وَارْزُقْنِيْ",
+            "Allahummaghfir li warhamni wajburni warfa'ni wahdini wa 'afini warzuqni",
+            "Ya Allah, ampunilah aku, rahmatilah aku, cukupilah kekuranganku, angkatlah derajatku, berilah aku petunjuk, kesehatan, dan rezeki.",
+            "HR. Abu Dawud no. 850 dan Tirmidzi no. 284"
+        ),
+        ModelDoa(
+            "Doa Salat dan Masjid",
+            "Doa Qunut Witir",
+            "اَللّٰهُمَّ اهْدِنِيْ فِيْمَنْ هَدَيْتَ، وَعَافِنِيْ فِيْمَنْ عَافَيْتَ، وَتَوَلَّنِيْ فِيْمَنْ تَوَلَّيْتَ، وَبَارِكْ لِيْ فِيْمَا أَعْطَيْتَ، وَقِنِيْ شَرَّ مَا قَضَيْتَ",
+            "Allahummahdini fiman hadait, wa 'afini fiman 'afait, wa tawallani fiman tawallait, wa barik li fima a'thait, wa qini syarra ma qadhait",
+            "Ya Allah, berilah aku petunjuk bersama orang yang Engkau beri petunjuk, kesehatan bersama orang yang Engkau beri kesehatan, perlindungan bersama orang yang Engkau lindungi, berkahilah apa yang Engkau berikan, dan jagalah aku dari keburukan ketetapan-Mu.",
+            "HR. Abu Dawud no. 1425 dan Tirmidzi no. 464"
+        ),
+        ModelDoa(
+            "Doa Al-Qur'an",
+            "Doa Pemuda Al-Kahfi Memohon Rahmat",
+            "رَبَّنَا آتِنَا مِنْ لَدُنْكَ رَحْمَةً وَهَيِّئْ لَنَا مِنْ أَمْرِنَا رَشَدًا",
+            "Rabbana atina min ladunka rahmatan wa hayyi' lana min amrina rasyada",
+            "Ya Tuhan kami, berilah kami rahmat dari sisi-Mu dan sempurnakanlah petunjuk yang lurus bagi kami dalam urusan kami.",
+            "QS. Al-Kahfi ayat 10"
+        ),
+        ModelDoa(
+            "Doa Al-Qur'an",
+            "Doa Taubat Nabi Adam dan Hawa",
+            "رَبَّنَا ظَلَمْنَا أَنْفُسَنَا وَإِنْ لَمْ تَغْفِرْ لَنَا وَتَرْحَمْنَا لَنَكُوْنَنَّ مِنَ الْخَاسِرِيْنَ",
+            "Rabbana zhalamna anfusana wa in lam taghfir lana wa tarhamna lanakunanna minal khasirin",
+            "Ya Tuhan kami, kami telah menzalimi diri kami. Jika Engkau tidak mengampuni dan merahmati kami, niscaya kami termasuk orang yang rugi.",
+            "QS. Al-A'raf ayat 23"
+        ),
+        ModelDoa(
+            "Doa Al-Qur'an",
+            "Doa Memohon Kesabaran dan Kemenangan",
+            "رَبَّنَا أَفْرِغْ عَلَيْنَا صَبْرًا وَثَبِّتْ أَقْدَامَنَا وَانْصُرْنَا عَلَى الْقَوْمِ الْكَافِرِيْنَ",
+            "Rabbana afrigh 'alaina shabran wa tsabbit aqdamana wanshurna 'alal qaumil kafirin",
+            "Ya Tuhan kami, limpahkanlah kesabaran kepada kami, teguhkanlah pendirian kami, dan tolonglah kami menghadapi orang-orang kafir.",
+            "QS. Al-Baqarah ayat 250"
+        ),
+        ModelDoa(
+            "Doa Al-Qur'an",
+            "Doa Nabi Yusuf Wafat dalam Islam",
+            "فَاطِرَ السَّمَاوَاتِ وَالْأَرْضِ، أَنْتَ وَلِيِّيْ فِي الدُّنْيَا وَالْآخِرَةِ، تَوَفَّنِيْ مُسْلِمًا وَأَلْحِقْنِيْ بِالصَّالِحِيْنَ",
+            "Fathiras samawati wal ardh, anta waliyyi fid dunya wal akhirah, tawaffani musliman wa alhiqni bish shalihin",
+            "Wahai Pencipta langit dan bumi, Engkaulah pelindungku di dunia dan akhirat. Wafatkanlah aku dalam keadaan muslim dan gabungkanlah aku dengan orang-orang saleh.",
+            "QS. Yusuf ayat 101"
+        ),
+        ModelDoa(
+            "Doa Al-Qur'an",
+            "Doa Ampunan untuk Orang Tua",
+            "رَبِّ اغْفِرْ لِيْ وَلِوَالِدَيَّ وَلِمَنْ دَخَلَ بَيْتِيَ مُؤْمِنًا وَلِلْمُؤْمِنِيْنَ وَالْمُؤْمِنَاتِ",
+            "Rabbighfir li wa liwalidayya wa liman dakhala baitiya mu'minan wa lil mu'minina wal mu'minat",
+            "Ya Tuhanku, ampunilah aku, kedua orang tuaku, orang yang masuk ke rumahku dalam keadaan beriman, serta mukminin dan mukminat.",
+            "QS. Nuh ayat 28"
+        ),
+        ModelDoa(
+            "Doa Pesan Nabi Muhammad",
+            "Doa Berlindung dari Ilmu yang Tidak Bermanfaat",
+            "اَللّٰهُمَّ إِنِّيْ أَعُوْذُ بِكَ مِنْ عِلْمٍ لَا يَنْفَعُ، وَمِنْ قَلْبٍ لَا يَخْشَعُ، وَمِنْ نَفْسٍ لَا تَشْبَعُ، وَمِنْ دَعْوَةٍ لَا يُسْتَجَابُ لَهَا",
+            "Allahumma inni a'udzu bika min 'ilmin la yanfa', wa min qalbin la yakhsya', wa min nafsin la tasyba', wa min da'watin la yustajabu laha",
+            "Ya Allah, aku berlindung kepada-Mu dari ilmu yang tidak bermanfaat, hati yang tidak khusyuk, jiwa yang tidak pernah puas, dan doa yang tidak dikabulkan.",
+            "HR. Muslim no. 2722"
+        ),
+        ModelDoa(
+            "Doa Pesan Nabi Muhammad",
+            "Doa Ampunan Dosa yang Besar dan Kecil",
+            "اَللّٰهُمَّ اغْفِرْ لِيْ ذَنْبِيْ كُلَّهُ، دِقَّهُ وَجِلَّهُ، وَأَوَّلَهُ وَآخِرَهُ، وَعَلَانِيَتَهُ وَسِرَّهُ",
+            "Allahummaghfir li dzanbi kullahu, diqqahu wa jillahu, wa awwalahu wa akhirahu, wa 'alaniyatahu wa sirrahu",
+            "Ya Allah, ampunilah seluruh dosaku: yang kecil dan besar, yang awal dan akhir, yang terang-terangan dan tersembunyi.",
+            "HR. Muslim no. 483"
+        ),
+        ModelDoa(
+            "Doa Pesan Nabi Muhammad",
+            "Doa Memohon Cahaya",
+            "اَللّٰهُمَّ اجْعَلْ فِيْ قَلْبِيْ نُوْرًا، وَفِيْ لِسَانِيْ نُوْرًا، وَاجْعَلْ فِيْ سَمْعِيْ نُوْرًا، وَاجْعَلْ فِيْ بَصَرِيْ نُوْرًا",
+            "Allahummaj'al fi qalbi nura, wa fi lisani nura, waj'al fi sam'i nura, waj'al fi bashari nura",
+            "Ya Allah, jadikanlah cahaya di hatiku, cahaya di lisanku, cahaya di pendengaranku, dan cahaya di penglihatanku.",
+            "HR. Bukhari no. 6316 dan Muslim no. 763"
+        ),
+        ModelDoa(
+            "Doa Orang Tua dan Keluarga",
+            "Doa Kasih Sayang untuk Orang Tua",
+            "رَبِّ ارْحَمْهُمَا كَمَا رَبَّيَانِيْ صَغِيْرًا",
+            "Rabbirhamhuma kama rabbayani shaghira",
+            "Ya Tuhanku, sayangilah keduanya sebagaimana keduanya menyayangiku sewaktu aku kecil.",
+            "QS. Al-Isra ayat 24"
+        ),
+        ModelDoa(
+            "Doa Sakit dan Kesembuhan",
+            "Doa Ketika Demam",
+            "بِسْمِ اللّٰهِ الْكَبِيْرِ، أَعُوْذُ بِاللّٰهِ الْعَظِيْمِ مِنْ شَرِّ كُلِّ عِرْقٍ نَعَّارٍ، وَمِنْ شَرِّ حَرِّ النَّارِ",
+            "Bismillahil kabir, a'udzu billahil 'azhim min syarri kulli 'irqin na''ar, wa min syarri harrin nar",
+            "Dengan nama Allah Yang Mahabesar, aku berlindung kepada Allah Yang Mahaagung dari keburukan setiap urat yang berdenyut menyakitkan dan dari panasnya api.",
+            "HR. Tirmidzi no. 2075"
+        ),
+        ModelDoa(
+            "Doa Perlindungan",
+            "Doa Berlindung dari Mimpi Buruk",
+            "اَللّٰهُمَّ إِنِّيْ أَعُوْذُ بِكَ مِنْ عَمَلِ الشَّيْطَانِ وَسَيِّئَاتِ الْأَحْلَامِ",
+            "Allahumma inni a'udzu bika min 'amalisy syaithani wa sayyi'atil ahlam",
+            "Ya Allah, sesungguhnya aku berlindung kepada-Mu dari perbuatan setan dan mimpi-mimpi yang buruk.",
+            "HR. Ibnu As-Sunni dalam Amalul Yaum wal Lailah"
+        ),
+        ModelDoa(
+            "Doa Perlindungan",
+            "Doa Berlindung dari Keburukan Diri dan Setan",
+            "اَللّٰهُمَّ عَالِمَ الْغَيْبِ وَالشَّهَادَةِ، فَاطِرَ السَّمَاوَاتِ وَالْأَرْضِ، رَبَّ كُلِّ شَيْءٍ وَمَلِيْكَهُ، أَشْهَدُ أَنْ لَا إِلٰهَ إِلَّا أَنْتَ، أَعُوْذُ بِكَ مِنْ شَرِّ نَفْسِيْ وَمِنْ شَرِّ الشَّيْطَانِ وَشِرْكِهِ",
+            "Allahumma 'alimal ghaibi wasy syahadah, fathiras samawati wal ardh, rabba kulli syai'in wa malikahu, asyhadu an la ilaha illa anta, a'udzu bika min syarri nafsi wa min syarrisy syaithani wa syirkih",
+            "Ya Allah, Yang mengetahui yang gaib dan yang nyata, Pencipta langit dan bumi, Tuhan dan Raja segala sesuatu, aku bersaksi tiada tuhan selain Engkau. Aku berlindung kepada-Mu dari keburukan diriku dan dari keburukan serta kesyirikan setan.",
+            "HR. Abu Dawud no. 5067 dan Tirmidzi no. 3392"
+        ),
+        ModelDoa(
+            "Doa Harian",
+            "Doa Ketika Melihat Hilal",
+            "اَللّٰهُ أَكْبَرُ، اَللّٰهُمَّ أَهِلَّهُ عَلَيْنَا بِالْأَمْنِ وَالْإِيْمَانِ، وَالسَّلَامَةِ وَالْإِسْلَامِ، وَالتَّوْفِيْقِ لِمَا تُحِبُّ وَتَرْضَى، رَبُّنَا وَرَبُّكَ اللّٰهُ",
+            "Allahu akbar, Allahumma ahillahu 'alaina bil amni wal iman, was salamati wal islam, wat taufiqi lima tuhibbu wa tardha, rabbuna wa rabbukallah",
+            "Allah Mahabesar. Ya Allah, tampakkanlah hilal ini kepada kami dengan keamanan dan keimanan, keselamatan dan keislaman, serta taufik untuk melakukan apa yang Engkau cintai dan ridai. Tuhan kami dan Tuhanmu adalah Allah.",
+            "HR. Tirmidzi no. 3451"
+        ),
     )
 }

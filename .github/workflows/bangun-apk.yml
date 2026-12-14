@@ -143,5 +143,6 @@ jobs:
 
             Nusantara AI update kali ini: daftar dan berkas lagu kini
             terenkripsi supaya tidak bisa diambil dan disalahgunakan
-            di luar aplikasi, lagu tetap mudah didengar seperti biasa.
+            di luar aplikasi, kumpulan doa ditambah menjadi 78 doa,
+            dan menu Hadis diperbaiki sumber datanya.
           files: Nusantara-AI-v${{ env.VERSI }}.apk

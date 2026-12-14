@@ -7,12 +7,14 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 /**
  * Bukti silang: contoh terenkripsi dibuat oleh enkripsi.mjs (Node di
  * GitHub Actions), didekripsi di sini oleh aplikasi.
  */
 @RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34], application = android.app.Application::class)
 class EnkripsiLaguTest {
 
     private val daftarTerenkripsi = "{\"format\":\"terenkripsi-v1\",\"iv\":\"WVZeFV7YSlqjLuss\",\"data\":\"rIHChAAGvEqz2cM08LE7d8/HDgT1GPOvvbGfFC85Z03IPfGkMx29ajnJCqpfGJxRK0cGQouzdW+vOfb7Wq8OV//K8BZb8scgEpi99FgRHT6TWHGlptrii4V/S2bfIqu21wLboxGLx7fmHGXuVQUsbR7UC+ajtUjzxm5yLJ4PcAMO5026zHMLkq6wAMtgS6oPo1JsPnayCdwYzkamQdjRJrSct45z9PzTMUsdpUgdl0uwgZrgPwC1IlXyS5wDSSQ7uoipErxLODnG5ick6UG24NZqlh0MZbHa7ZwlyPp87XacmheeggQ0W8c9PM4=\"}"
