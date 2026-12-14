@@ -17,8 +17,9 @@ on:
     - cron: '*/5 * * * *'
   workflow_dispatch:
 
+# Bawaan read-only; hanya job ambil (commit daftar + aset rilis) write.
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: ambil-lagu-bot
@@ -28,12 +29,14 @@ jobs:
   ambil:
     name: Ambil pesan bot dan perbarui daftar lagu
     runs-on: ubuntu-latest
+    permissions:
+      contents: write # commit daftar lagu dan aset Release lagu terenkripsi
     steps:
       - name: Ambil kode sumber
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Pasang Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '20'
 
