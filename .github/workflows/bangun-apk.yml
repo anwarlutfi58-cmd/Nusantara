@@ -97,7 +97,12 @@ jobs:
           gradle-version: '8.2'
 
       - name: Uji unit (parser Telegram dan data qari)
-        run: gradle testDebugUnitTest --no-daemon
+        run: |
+          gradle testDebugUnitTest --no-daemon || {
+            echo "=== Rincian uji yang gagal ==="
+            grep -h -B2 -A8 '<failure' app/build/test-results/testDebugUnitTest/*.xml || true
+            exit 1
+          }
 
       - name: Kompilasi APK rilis
         env:
