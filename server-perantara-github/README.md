@@ -12,18 +12,23 @@ tidak perlu mengotak-atik situs apa pun.
 2. `ambil-lagu.mjs` mengambil pesan bot Telegram memakai rahasia
    Actions `TG_BOT_TOKEN` (sudah terpasang di repo; nilainya tidak
    pernah ada di repo, APK, atau log).
-3. Daftar lagu ditulis ke `data/daftar-lagu.json` beserta offset
-   getUpdates, lalu di-commit dengan `[skip ci]` supaya tidak
-   memicu build APK.
+3. Daftar lagu ditulis terenkripsi AES-GCM ke
+   `data/daftar-lagu.json` beserta offset getUpdates, lalu
+   di-commit dengan `[skip ci]` supaya tidak memicu build APK.
+   Tautan dan nama lagu tidak terbaca di repo publik.
 4. Aplikasi Nusantara AI membaca daftar itu dari repo secara bawaan
    dan menggabungkannya ke ingatan lagu permanen di HP. Pemakai
    tidak memasukkan token/alamat apa pun.
-5. Lagu tautan Google Drive diteruskan apa adanya; berkas diunduh
-   aplikasi langsung dari Drive (berkas harus dibagikan
-   "siapa saja yang memiliki tautan").
+5. Lagu tautan Google Drive diambil Actions (maks 150 MB per
+   berkas) dan diterbitkan terenkripsi; berkas harus dibagikan
+   "siapa saja yang memiliki tautan" supaya Actions bisa
+   mengambilnya. Bila gagal/terlalu besar, tautan tetap berada di
+   dalam daftar terenkripsi dan dicoba lagi jalan berikutnya.
 6. Lagu berkas audio Telegram langsung diunduh Actions (batas bot
-   20 MB) dan diterbitkan sebagai aset Release `lagu-telegram`,
-   karena aplikasi tidak bisa mengunduhnya dari Telegram tanpa token.
+   20 MB) dan diterbitkan terenkripsi (.bin) sebagai aset Release
+   `lagu-telegram`. Aplikasi mengunduh dan mendekripsinya di
+   belakang layar; unduhan bebasnya tidak bisa diputar di luar
+   aplikasi.
 
 Token manual dan alamat server perantara di pengaturan aplikasi
 tetap ada sebagai cadangan eksplisit. Keduanya tidak dipakai
@@ -32,9 +37,13 @@ getUpdates akan berebut pesan bot.
 
 ## Batas jujur
 
-- **Privasi:** repo ini publik. Daftar lagu, tautan Drive, dan
-  berkas lagu yang diterbitkan bisa dilihat/diunduh siapa pun yang
-  tahu alamatnya. Jangan kirim ke bot lagu yang tidak boleh publik.
+- **Perlindungan:** daftar dan berkas lagu terenkripsi, jadi
+  tautan/nama tidak terbaca dan berkas unduhan bebas tidak terputar
+  di luar aplikasi. Batas jujur: aplikasi harus bisa mendekripsi
+  sendiri, jadi orang sangat ahli yang membongkar aplikasi/repo
+  tetap bisa merakit kuncinya. Riwayat git lama format polos dan
+  tautan Drive yang sudah tersebar tidak bisa ditarik kembali
+  kecuali pengaturan berbagi Drive diubah pemiliknya.
 - Lagu baru muncul paling cepat pada jadwal berikutnya (±5 menit,
   cron GitHub bisa terlambat). Pesan bot yang belum diambil lebih
   dari ±24 jam dihapus Telegram dan tidak bisa diambil lagi; lagu

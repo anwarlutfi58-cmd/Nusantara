@@ -281,6 +281,22 @@ class MusicService : Service() {
                     urlAudio = DriveLink.downloadUrl(urlAudio) ?: urlAudio
                 }
 
+                if (urlAudio.startsWith("http") && urlAudio.substringBefore('?').endsWith(".bin")) {
+                    // Berkas lagu terenkripsi: unduh, dekripsi di
+                    // belakang layar, simpan lokal, lalu putar.
+                    val req = Request.Builder().url(urlAudio).build()
+                    client.newCall(req).execute().use { res ->
+                        val isi = res.body?.bytes() ?: ByteArray(0)
+                        val polos = EnkripsiLagu.dekripsiBerkas(isi)
+                        val berkas = java.io.File(
+                            cacheDir,
+                            "lagu-" + urlAudio.hashCode().toString().replace("-", "m") + ".audio"
+                        )
+                        berkas.writeBytes(polos)
+                        urlAudio = "file://" + berkas.absolutePath
+                    }
+                }
+
                 if (urlAudio.isNotEmpty()) {
                     mediaPlayer?.reset()
                     if (urlAudio.startsWith("content://") || urlAudio.startsWith("file://")) {

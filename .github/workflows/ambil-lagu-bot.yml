@@ -43,6 +43,7 @@ jobs:
       - name: Ambil pesan bot Telegram
         env:
           TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
+          KUNCI_LAGU: ${{ secrets.KUNCI_LAGU }}
           GH_TOKEN: ${{ github.token }}
         run: node server-perantara-github/ambil-lagu.mjs
 
@@ -55,5 +56,5 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/daftar-lagu.json
-          git commit -m "Daftar lagu Musik Karya Saya diperbarui dari bot Telegram [skip ci]"
+          git commit -m "Daftar lagu diperbarui [skip ci]"
           git push

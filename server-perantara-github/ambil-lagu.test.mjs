@@ -3,8 +3,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  ambilPesanBot, bacaKeadaan, namaAsset, parseUpdate, tambahLagu, URL_DASAR_ASSET,
+  ambilPesanBot, bacaKeadaan, namaAsset, namaAssetDrive, parseUpdate, tambahLagu, URL_DASAR_ASSET,
 } from "./ambil-lagu.mjs";
+import { dekripsiBerkas, dekripsiTeks, enkripsiBerkas, enkripsiTeks } from "./enkripsi.mjs";
 
 function fetchTiruan(updates) {
   return async (url) => {
@@ -61,7 +62,7 @@ test("unggah gagal: lagu tetap dicatat dan dicoba lagi nanti", async () => {
   const berubah = await ambilPesanBot(keadaan, "t", fetchTiruan([]),
     async (fileId) => URL_DASAR_ASSET + namaAsset(fileId, "x.ogg"));
   assert.equal(berubah, true);
-  assert.ok(keadaan.daftar[0].lagu[0].link.endsWith(".ogg"));
+  assert.ok(keadaan.daftar[0].lagu[0].link.endsWith(".bin"), "berkas diterbitkan terenkripsi .bin");
 });
 
 test("keadaan rusak dan format lama tetap terbaca", () => {
@@ -79,4 +80,50 @@ test("token salah: gagal keras tanpa membocorkan token", async () => {
   await assert.rejects(
     ambilPesanBot(keadaan, "token-rahasia-tiruan", fetchSalah, async () => null),
     (e) => !e.message.includes("token-rahasia-tiruan"));
+});
+
+test("enkripsi daftar: bolak-balik, tanpa tautan/nama terbaca", () => {
+  const keadaan = {
+    offset: 42,
+    daftar: [{ album: "Album Rahasia", lagu: [
+      { judul: "Judul Rahasia", link: "https://drive.google.com/file/d/ABCDEFGHIJ123/view",
+        tipe: "drive", id: "drive:ABCDEFGHIJ123" },
+    ] }],
+  };
+  const terenkripsi = enkripsiTeks(JSON.stringify(keadaan));
+  assert.ok(!terenkripsi.includes("drive.google.com"), "tautan tidak terbaca");
+  assert.ok(!terenkripsi.includes("Judul Rahasia"), "judul tidak terbaca");
+  assert.ok(!terenkripsi.includes("Album Rahasia"), "album tidak terbaca");
+  assert.deepEqual(JSON.parse(dekripsiTeks(terenkripsi)), keadaan);
+  // bacaKeadaan menerima format terenkripsi dan format polos lama.
+  assert.equal(bacaKeadaan(terenkripsi).offset, 42);
+  assert.equal(bacaKeadaan(JSON.stringify(keadaan)).daftar[0].lagu.length, 1);
+});
+
+test("enkripsi berkas: hasil bukan audio, dekripsi kembali utuh", () => {
+  const audio = Buffer.concat([Buffer.from("ID3"), Buffer.alloc(1000, 7)]);
+  const terenkripsi = enkripsiBerkas(audio);
+  assert.ok(!terenkripsi.subarray(0, 3).equals(Buffer.from("ID3")));
+  assert.deepEqual(dekripsiBerkas(terenkripsi), audio);
+});
+
+test("berkas Drive diterbitkan terenkripsi, tautan diganti aset", async () => {
+  const keadaan = bacaKeadaan(JSON.stringify({
+    offset: 5,
+    daftar: [{ album: "Koleksi Lagu", lagu: [
+      { judul: "Dari Drive", link: "https://drive.google.com/file/d/ABCDEFGHIJ123/view",
+        tipe: "drive", id: "drive:ABCDEFGHIJ123" },
+    ] }],
+  }));
+  const unggahDrive = async (tautan) =>
+    URL_DASAR_ASSET + namaAssetDrive("ABCDEFGHIJ123");
+  const berubah = await ambilPesanBot(keadaan, "t", fetchTiruan([]), async () => null, unggahDrive);
+  assert.equal(berubah, true);
+  const lagu = keadaan.daftar[0].lagu[0];
+  assert.ok(lagu.link.endsWith(".bin"));
+  assert.equal(lagu.id, "drive:ABCDEFGHIJ123", "id stabil untuk dedupe di aplikasi");
+  // Jalan berikutnya tidak dobel dan tidak berubah lagi.
+  const berubah2 = await ambilPesanBot(keadaan, "t", fetchTiruan([]), async () => null, unggahDrive);
+  assert.equal(berubah2, false);
+  assert.equal(keadaan.daftar[0].lagu.length, 1);
 });

@@ -141,9 +141,7 @@ jobs:
           body: |
             Nusantara AI v${{ env.VERSI }}
 
-            Nusantara AI update kali ini: kumpulan doa disusun berkelompok
-            seperti daftar menu dan dilengkapi doa-doa ma'tsur dari
-            Al-Qur'an dan hadis beserta sumbernya, dan notifikasi
-            pemutaran Al-Qur'an kini hanya berisi tombol Putar/Jeda,
-            Berikutnya, dan Tutup.
+            Nusantara AI update kali ini: daftar dan berkas lagu kini
+            terenkripsi supaya tidak bisa diambil dan disalahgunakan
+            di luar aplikasi, lagu tetap mudah didengar seperti biasa.
           files: Nusantara-AI-v${{ env.VERSI }}.apk

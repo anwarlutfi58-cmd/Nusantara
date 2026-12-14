@@ -50,9 +50,13 @@ object IngatanLagu {
                     val lagu = ModelLagu(
                         judul = judulBersih(laguObj.optString("judul")),
                         link = link,
-                        tipe = laguObj.optString("tipe").ifBlank { "telegram" }
+                        tipe = laguObj.optString("tipe").ifBlank { "telegram" },
+                        id = laguObj.optString("id")
                     )
-                    if (daftar.none { kunciIdentitas(it.link) == kunciIdentitas(lagu.link) }) {
+                    if (daftar.none {
+                            kunciIdentitas(it.link) == kunciIdentitas(lagu.link) ||
+                                (lagu.id.isNotBlank() && it.id == lagu.id)
+                        }) {
                         daftar.add(lagu)
                     }
                 }
@@ -72,7 +76,9 @@ object IngatanLagu {
      */
     fun bacaDaftarRepo(json: String?): LinkedHashMap<String, MutableList<ModelLagu>> {
         if (json.isNullOrBlank()) return LinkedHashMap()
-        val bersih = json.trim()
+        // Daftar terbitan kini terenkripsi; dekripsi di belakang layar.
+        // Format polos lama tetap diterima selama masa peralihan.
+        val bersih = (EnkripsiLagu.dekripsiDaftar(json) ?: json).trim()
         if (bersih.startsWith("[")) return baca(bersih)
         return try {
             val daftar = JSONObject(bersih).optJSONArray("daftar") ?: return LinkedHashMap()
@@ -94,6 +100,7 @@ object IngatanLagu {
                         .put("judul", lagu.judul)
                         .put("link", lagu.link)
                         .put("tipe", lagu.tipe)
+                        .put("id", lagu.id)
                 )
             }
             array.put(JSONObject().put("album", namaAlbum).put("lagu", laguArray))
@@ -114,7 +121,21 @@ object IngatanLagu {
         val namaAlbum = namaAlbumBersih(album)
         val daftar = ingatan.getOrPut(namaAlbum) { mutableListOf() }
         val kunci = kunciIdentitas(lagu.link)
-        if (daftar.any { kunciIdentitas(it.link) == kunci }) return false
+        val indeksLama = daftar.indexOfFirst {
+            kunciIdentitas(it.link) == kunci ||
+                (lagu.id.isNotBlank() && it.id == lagu.id) ||
+                (it.id.isNotBlank() && kunciIdentitas(it.link) == it.id)
+        }
+        if (indeksLama >= 0) {
+            // Lagu yang sama: perbarui link ke bentuk terenkripsi
+            // terbaru tanpa menggandakan dan tanpa menghilangkan judul.
+            val lama = daftar[indeksLama]
+            daftar[indeksLama] = lama.copy(
+                link = lagu.link, tipe = lagu.tipe,
+                id = lagu.id.ifBlank { lama.id }
+            )
+            return false
+        }
         daftar.add(lagu.copy(judul = judulBersih(lagu.judul)))
         return true
     }

@@ -12,15 +12,19 @@
 // Release "lagu-telegram", karena aplikasi tidak bisa mengunduhnya
 // dari Telegram tanpa token.
 //
-// PERINGATAN PRIVASI: repo ini publik, jadi daftar lagu, tautan Drive,
-// dan berkas lagu yang diterbitkan bisa dilihat/diunduh siapa pun yang
-// tahu alamatnya. Jangan kirim ke bot lagu yang tidak boleh publik.
+// PERLINDUNGAN: daftar lagu ditulis terenkripsi AES-GCM dan berkas
+// lagu diterbitkan terenkripsi, jadi tautan/nama lagu tidak terbaca
+// di repo publik dan unduhan berkasnya tidak bisa diputar di luar
+// aplikasi. Lagu tetap mudah didengar lewat aplikasi. Batas jujur:
+// orang sangat ahli yang membongkar aplikasi/repo tetap bisa merakit
+// kuncinya; riwayat git lama format polos juga tetap ada.
 
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, writeFileSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { adalahTerenkripsi, dekripsiTeks, enkripsiBerkas, enkripsiTeks } from "./enkripsi.mjs";
 
 export const BATAS_BERKAS = 20_000_000;
 export const ALBUM_BAWAAN = "Koleksi Lagu";
@@ -85,9 +89,9 @@ export function parseUpdate(update) {
   if (isi.includes("|")) {
     const parts = isi.split("|").map((p) => p.trim());
     if (parts.length >= 2 && parts[0] && parts[1]) {
-      if (fileId) return { album: parts[0], lagu: { judul: parts[1], link: `telegram:${fileId}`, tipe: "telegram" } };
+      if (fileId) return { album: parts[0], lagu: { judul: parts[1], link: `telegram:${fileId}`, tipe: "telegram", id: idTelegram(fileId) } };
       const tautan = parts[2] ? cariTautanDrive(parts[2]) || parts[2] : null;
-      if (tautan) return { album: parts[0], lagu: { judul: parts[1], link: tautan, tipe: "drive" } };
+      if (tautan) return { album: parts[0], lagu: { judul: parts[1], link: tautan, tipe: "drive", id: `drive:${idDrive(tautan) || tautan}` } };
       return null;
     }
   }
@@ -95,11 +99,15 @@ export function parseUpdate(update) {
     const tautan = cariTautanDrive(isi);
     if (!tautan) return null;
     const judul = judulBersih(isi.replace(tautan, "").replace(/\|/g, " ").trim());
-    return { album: ALBUM_BAWAAN, lagu: { judul, link: tautan, tipe: "drive" } };
+    return { album: ALBUM_BAWAAN, lagu: { judul, link: tautan, tipe: "drive", id: `drive:${idDrive(tautan) || tautan}` } };
   }
   const judul = judulBerkas.replace(/\.[^.]*$/, "").replace(/_/g, " ").trim() ||
     judulBersih(caption.trim());
-  return { album: ALBUM_BAWAAN, lagu: { judul, link: `telegram:${fileId}`, tipe: "telegram" } };
+  return { album: ALBUM_BAWAAN, lagu: { judul, link: `telegram:${fileId}`, tipe: "telegram", id: idTelegram(fileId) } };
+}
+
+export function idTelegram(fileId) {
+  return "tg:" + createHash("sha256").update(fileId).digest("hex").slice(0, 24);
 }
 
 export function kunciIdentitas(link) {
@@ -112,7 +120,8 @@ export function kunciIdentitas(link) {
 export function bacaKeadaan(json) {
   const keadaan = { offset: 0, daftar: [] };
   try {
-    const data = JSON.parse(json || "{}");
+    const polos = adalahTerenkripsi(json || "") ? dekripsiTeks(json) : json;
+    const data = JSON.parse(polos || "{}");
     if (Array.isArray(data)) {
       keadaan.daftar = data;
     } else {
@@ -129,8 +138,9 @@ export function bacaKeadaan(json) {
     if (!tujuan) { tujuan = { album, lagu: [] }; bersih.push(tujuan); }
     for (const lagu of albumObj.lagu) {
       if (!lagu || !lagu.link) continue;
-      if (tujuan.lagu.some((l) => kunciIdentitas(l.link) === kunciIdentitas(lagu.link))) continue;
-      tujuan.lagu.push({ judul: judulBersih(lagu.judul), link: lagu.link, tipe: lagu.tipe || "telegram" });
+      if (tujuan.lagu.some((l) => kunciIdentitas(l.link) === kunciIdentitas(lagu.link) || (lagu.id && l.id === lagu.id))) continue;
+      tujuan.lagu.push({ judul: judulBersih(lagu.judul), link: lagu.link,
+        tipe: lagu.tipe || "telegram", id: lagu.id || kunciIdentitas(lagu.link) });
     }
   }
   keadaan.daftar = bersih.filter((a) => a.lagu.length > 0);
@@ -146,6 +156,7 @@ export function tambahLagu(keadaan, album, lagu) {
   // nama aset dari sidik file_id; kenali juga bentuk itu supaya tidak dobel.
   const sidik = lagu.link.startsWith("telegram:") ? namaAsset(lagu.link.slice(9), "") : null;
   const sudahAda = tujuan.lagu.some((l) =>
+    (lagu.id && l.id === lagu.id) ||
     kunciIdentitas(l.link) === kunci ||
     (sidik && l.link.startsWith(URL_DASAR_ASSET) && l.link.slice(URL_DASAR_ASSET.length).startsWith(sidik.split(".")[0])));
   if (sudahAda) return false;
@@ -154,10 +165,14 @@ export function tambahLagu(keadaan, album, lagu) {
 }
 
 export function namaAsset(fileId, filePath) {
+  // Berkas diterbitkan terenkripsi (.bin), bukan audio polos.
   const sidik = createHash("sha256").update(fileId).digest("hex").slice(0, 24);
-  const cocok = (filePath || "").toLowerCase().match(/\.[a-z0-9]{2,5}$/);
-  const ext = cocok && EKSTENSI_AUDIO.includes(cocok[0]) ? cocok[0] : ".mp3";
-  return `lagu-${sidik}${ext}`;
+  return `lagu-${sidik}.bin`;
+}
+
+export function namaAssetDrive(idBerkasDrive) {
+  const sidik = createHash("sha256").update("drive:" + idBerkasDrive).digest("hex").slice(0, 24);
+  return `lagu-${sidik}.bin`;
 }
 
 /**
@@ -166,7 +181,7 @@ export function namaAsset(fileId, filePath) {
  * (lagu tetap dicatat sebagai telegram:<file_id> dan dicoba lagi
  * pada jalan berikutnya).
  */
-export async function ambilPesanBot(keadaan, token, fetchFn, unggahAudio) {
+export async function ambilPesanBot(keadaan, token, fetchFn, unggahAudio, unggahDrive = null) {
   let berubah = false;
   for (let tahap = 0; tahap < 20; tahap++) {
     const res = await fetchFn(
@@ -193,51 +208,114 @@ export async function ambilPesanBot(keadaan, token, fetchFn, unggahAudio) {
       if (url) { lagu.link = url; lagu.tipe = "telegram"; berubah = true; }
     }
   }
+  // Berkas Drive juga diambil di sini dan diterbitkan terenkripsi,
+  // supaya tautan Drive tidak perlu dipakai aplikasi. Bila gagal
+  // atau terlalu besar, tautan tetap ada di dalam daftar terenkripsi
+  // dan dicoba lagi jalan berikutnya.
+  if (unggahDrive) {
+    for (const albumObj of keadaan.daftar) {
+      for (const lagu of albumObj.lagu) {
+        if (lagu.tipe !== "drive" || !idDrive(lagu.link)) continue;
+        const url = await unggahDrive(lagu.link);
+        if (url) { lagu.link = url; berubah = true; }
+      }
+    }
+  }
   return berubah;
 }
 
-/** Pengunggah sungguhan: unduh dari Telegram, terbitkan aset Release lewat gh. */
-export function buatPengunggah(token, fetchFn) {
+/**
+ * Penerbit berkas terenkripsi ke Release lewat gh. Berkas yang
+ * diterbitkan selalu terenkripsi AES-GCM (.bin); unduhan bebasnya
+ * tidak bisa diputar di luar aplikasi.
+ */
+export function buatPenerbit() {
   let releaseSiap = false;
   const assetAda = new Set();
+  async function siapkan() {
+    if (releaseSiap) return;
+    try {
+      const out = execFileSync("gh", ["release", "view", TAG_RELEASE_LAGU,
+        "--json", "assets", "--jq", ".assets[].name"], { encoding: "utf8" });
+      out.split("\n").map((x) => x.trim()).filter(Boolean).forEach((n) => assetAda.add(n));
+    } catch (_) {
+      execFileSync("gh", ["release", "create", TAG_RELEASE_LAGU,
+        "--title", "Berkas Lagu Nusantara AI",
+        "--notes", "Berkas lagu terenkripsi untuk aplikasi Nusantara AI. " +
+          "Berkas di sini tidak bisa diputar di luar aplikasi."],
+        { stdio: "inherit" });
+    }
+    releaseSiap = true;
+  }
+  return {
+    async terbitkan(nama, isiPolos) {
+      await siapkan();
+      if (assetAda.has(nama)) return URL_DASAR_ASSET + nama;
+      const dir = mkdtempSync(join(tmpdir(), "lagu-"));
+      const path = join(dir, nama);
+      writeFileSync(path, enkripsiBerkas(isiPolos));
+      execFileSync("gh", ["release", "upload", TAG_RELEASE_LAGU, path, "--clobber"],
+        { stdio: "inherit" });
+      assetAda.add(nama);
+      return URL_DASAR_ASSET + nama;
+    },
+    async sudahAda(nama) {
+      await siapkan();
+      return assetAda.has(nama);
+    },
+  };
+}
+
+/** Pengunggah sungguhan: unduh dari Telegram, terbitkan terenkripsi. */
+export function buatPengunggah(token, fetchFn, penerbit = buatPenerbit()) {
   return async (fileId) => {
     try {
+      const nama = namaAsset(fileId, "");
+      if (await penerbit.sudahAda(nama)) return URL_DASAR_ASSET + nama;
       const infoRes = await fetchFn(
         `https://api.telegram.org/bot${token}/getFile?file_id=${encodeURIComponent(fileId)}`);
       if (!infoRes.ok) return null;
       const info = await infoRes.json();
       if (!info.ok || !info.result?.file_path) return null;
       if ((info.result.file_size || 0) > BATAS_BERKAS) return null;
-      const nama = namaAsset(fileId, info.result.file_path);
-      if (!releaseSiap) {
-        try {
-          const out = execFileSync("gh", ["release", "view", TAG_RELEASE_LAGU,
-            "--json", "assets", "--jq", ".assets[].name"], { encoding: "utf8" });
-          out.split("\n").map((s) => s.trim()).filter(Boolean).forEach((n) => assetAda.add(n));
-        } catch (_) {
-          execFileSync("gh", ["release", "create", TAG_RELEASE_LAGU,
-            "--title", "Lagu Telegram Musik Karya Saya",
-            "--notes", "Berkas audio lagu dari bot Telegram untuk Musik Karya Saya. " +
-              "Repo ini publik: berkas di sini bisa diunduh siapa pun yang tahu alamatnya."],
-            { stdio: "inherit" });
-        }
-        releaseSiap = true;
-      }
-      if (assetAda.has(nama)) return URL_DASAR_ASSET + nama;
       const berkasRes = await fetchFn(
         `https://api.telegram.org/file/bot${token}/${info.result.file_path}`);
       if (!berkasRes.ok) return null;
       const isi = Buffer.from(await berkasRes.arrayBuffer());
       if (isi.length === 0 || isi.length > BATAS_BERKAS) return null;
-      const dir = mkdtempSync(join(tmpdir(), "lagu-"));
-      const path = join(dir, nama);
-      writeFileSync(path, isi);
-      execFileSync("gh", ["release", "upload", TAG_RELEASE_LAGU, path, "--clobber"],
-        { stdio: "inherit" });
-      assetAda.add(nama);
-      return URL_DASAR_ASSET + nama;
+      return await penerbit.terbitkan(nama, isi);
     } catch (_) {
       return null; // dicoba lagi jalan berikutnya; jangan cetak URL bertoken
+    }
+  };
+}
+
+export const BATAS_BERKAS_DRIVE = 150_000_000;
+
+/**
+ * Mengambil berkas Drive di Actions lalu menerbitkannya terenkripsi.
+ * Batas 150 MB per berkas supaya jalan terjadwal 5 menit tidak
+ * tersangkut; berkas lebih besar/gagal tetap memakai tautan Drive
+ * di dalam daftar terenkripsi dan dicoba lagi jalan berikutnya.
+ */
+export function buatPengunggahDrive(fetchFn, penerbit = buatPenerbit()) {
+  return async (tautan) => {
+    try {
+      const id = idDrive(tautan);
+      if (!id) return null;
+      const nama = namaAssetDrive(id);
+      if (await penerbit.sudahAda(nama)) return URL_DASAR_ASSET + nama;
+      const url = "https://drive.usercontent.google.com/download?id=" +
+        encodeURIComponent(id) + "&export=download&confirm=t";
+      const res = await fetchFn(url);
+      if (!res.ok) return null;
+      const tipe = (res.headers?.get?.("content-type") || "").toLowerCase();
+      if (tipe.includes("text/html")) return null; // halaman konfirmasi, bukan berkas
+      const isi = Buffer.from(await res.arrayBuffer());
+      if (isi.length === 0 || isi.length > BATAS_BERKAS_DRIVE) return null;
+      return await penerbit.terbitkan(nama, isi);
+    } catch (_) {
+      return null;
     }
   };
 }
@@ -249,12 +327,16 @@ async function utama() {
     process.exit(1);
   }
   const berkasData = process.env.DATA_FILE || "data/daftar-lagu.json";
-  const keadaan = bacaKeadaan(existsSync(berkasData) ? readFileSync(berkasData, "utf8") : "{}");
+  const isiLama = existsSync(berkasData) ? readFileSync(berkasData, "utf8") : "{}";
+  const keadaan = bacaKeadaan(isiLama);
   const sebelum = JSON.stringify(keadaan);
-  await ambilPesanBot(keadaan, token, fetch, buatPengunggah(token, fetch));
-  const sesudah = JSON.stringify(keadaan, null, 1) + "\n";
-  if (JSON.stringify(keadaan) !== sebelum) {
-    writeFileSync(berkasData, sesudah);
+  const penerbit = buatPenerbit();
+  await ambilPesanBot(keadaan, token, fetch,
+    buatPengunggah(token, fetch, penerbit), buatPengunggahDrive(fetch, penerbit));
+  // Daftar selalu ditulis terenkripsi; format polos lama diganti
+  // pada jalan ini juga walaupun tidak ada lagu baru.
+  if (JSON.stringify(keadaan) !== sebelum || !adalahTerenkripsi(isiLama)) {
+    writeFileSync(berkasData, enkripsiTeks(JSON.stringify(keadaan)));
     const jumlah = keadaan.daftar.reduce((n, a) => n + a.lagu.length, 0);
     console.log(`Daftar lagu diperbarui: ${jumlah} lagu, offset ${keadaan.offset}.`);
   } else {
