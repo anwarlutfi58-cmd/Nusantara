@@ -14,7 +14,7 @@ import org.robolectric.annotation.Config
  * seperti YouTube: Putar/Jeda, Berikutnya, Tutup. Tidak ada lainnya.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34])
+@Config(sdk = [34], application = android.app.Application::class)
 class NotifikasiPemutaranTest {
 
     private fun labelTombolTerpasang(sedangMemutar: Boolean): List<String> {
