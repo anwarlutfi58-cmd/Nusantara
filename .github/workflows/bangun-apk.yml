@@ -153,8 +153,8 @@ jobs:
           body: |
             Nusantara AI v${{ env.VERSI }}
 
-            Nusantara AI update kali ini: daftar dan berkas lagu kini
-            terenkripsi supaya tidak bisa diambil dan disalahgunakan
-            di luar aplikasi, kumpulan doa ditambah menjadi 78 doa,
-            dan menu Hadis diperbaiki sumber datanya.
+            Nusantara AI update kali ini: menu ulangi di pemutar
+            Al-Qur'an dan Audio Al-Qur'an (ulangi ayat, surat, juz,
+            dan putar semua berputar terus), dan kumpulan doa
+            ditambah menjadi 103 doa.
           files: Nusantara-AI-v${{ env.VERSI }}.apk

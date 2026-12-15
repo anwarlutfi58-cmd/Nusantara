@@ -8,7 +8,7 @@ class DataDoaTest {
 
     @Test fun kelompokRapiDanLengkap() {
         assertTrue(DataDoa.daftarKelompok.size >= 8)
-        assertTrue(DataDoa.ambilDataDoa().size >= 75)
+        assertTrue(DataDoa.ambilDataDoa().size >= 100)
         for (kelompok in DataDoa.daftarKelompok) {
             assertTrue(kelompok, DataDoa.perKelompok(kelompok).isNotEmpty())
         }

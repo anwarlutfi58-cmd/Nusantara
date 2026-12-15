@@ -24,6 +24,9 @@ class MusicService : Service() {
     
     private var playlistUrls: ArrayList<String> = ArrayList()
     private var playlistTitles: ArrayList<String> = ArrayList()
+    private var playlistInfo: ArrayList<TrekQuran> = ArrayList()
+    private var daftarQuran = false
+    private var modeUlangi: ModeUlangi = ModeUlangi.NORMAL
     private var currentIndex: Int = 0
     private var isPlaying: Boolean = false
     private var currentTitle: String = "Audio"
@@ -75,6 +78,12 @@ class MusicService : Service() {
             isActive = true
         }
         
+        modeUlangi = try {
+            ModeUlangi.valueOf(
+                getSharedPreferences("pemutar", Context.MODE_PRIVATE)
+                    .getString("mode_ulangi", ModeUlangi.NORMAL.name) ?: ModeUlangi.NORMAL.name
+            )
+        } catch (e: Exception) { ModeUlangi.NORMAL }
         updatePlaybackState(PlaybackStateCompat.STATE_PAUSED)
         createNotificationChannel()
     }
@@ -110,6 +119,13 @@ class MusicService : Service() {
             "STOP" -> stopSelfAndNotification()
             "NEXT" -> playNextTrack()
             "PREV" -> playPrevTrack()
+            "SET_ULANGI" -> {
+                modeUlangi = try {
+                    ModeUlangi.valueOf(intent.getStringExtra("MODE_ULANGI") ?: ModeUlangi.NORMAL.name)
+                } catch (e: Exception) { ModeUlangi.NORMAL }
+                getSharedPreferences("pemutar", Context.MODE_PRIVATE).edit()
+                    .putString("mode_ulangi", modeUlangi.name).apply()
+            }
         }
 
         val linkLagu = intent?.getStringExtra("LINK")
@@ -120,6 +136,8 @@ class MusicService : Service() {
                 !linkLagu.startsWith("http")) "telegram:$linkLagu" else linkLagu
             playlistUrls = arrayListOf(url)
             playlistTitles = arrayListOf(judul)
+            playlistInfo = arrayListOf(TrekQuran(0, 0, 0))
+            daftarQuran = false
             currentIndex = 0
             jumlahErrorBeruntun = 0
             playCurrentTrack()
@@ -142,6 +160,7 @@ class MusicService : Service() {
             
             val urls = ArrayList<String>()
             val titles = ArrayList<String>()
+            val infos = ArrayList<TrekQuran>()
             var calculatedStartIndex = 0
 
             when (mode) {
@@ -152,6 +171,7 @@ class MusicService : Service() {
                         for (i in 1..info.jumlahAyat) {
                             urls.add("${qori.linkPerAyat}${String.format("%03d", s)}${String.format("%03d", i)}.mp3")
                             titles.add("${info.nama} Ayat $i")
+                            infos.add(TrekQuran(s, i, LogikaUlangi.juzDari(s, i)))
                         }
                     }
                 }
@@ -165,6 +185,7 @@ class MusicService : Service() {
                             val info = listSurah[s - 1]
                             urls.add("${suratQori.linkPerSurat ?: suratQori.linkPerAyat}${String.format("%03d", s)}.mp3")
                             titles.add("${info.nama} (Full Surat)")
+                            infos.add(TrekQuran(s, 0, LogikaUlangi.juzDari(s, 1)))
                         }
                         calculatedStartIndex = startIndex - 1
                     } else {
@@ -176,6 +197,7 @@ class MusicService : Service() {
                             for (i in 1..info.jumlahAyat) {
                                 urls.add("${qori.linkPerAyat}${String.format("%03d", s)}${String.format("%03d", i)}.mp3")
                                 titles.add("${info.nama} Ayat $i")
+                                infos.add(TrekQuran(s, i, LogikaUlangi.juzDari(s, i)))
                             }
                         }
                     }
@@ -191,6 +213,7 @@ class MusicService : Service() {
                                 if (j < startIndex) calculatedStartIndex++
                                 urls.add("${qori.linkPerAyat}${String.format("%03d", s)}${String.format("%03d", i)}.mp3")
                                 titles.add("Juz $j - ${info.nama} Ayat $i")
+                                infos.add(TrekQuran(s, i, j))
                             }
                         }
                     }
@@ -200,6 +223,8 @@ class MusicService : Service() {
             withContext(Dispatchers.Main) {
                 playlistUrls = urls
                 playlistTitles = titles
+                playlistInfo = infos
+                daftarQuran = true
                 currentIndex = calculatedStartIndex
                 playCurrentTrack()
             }
@@ -225,8 +250,13 @@ class MusicService : Service() {
     }
 
     private fun handleTrackCompletion() {
-        if (currentIndex < playlistUrls.size - 1) {
-            currentIndex++
+        // Menu ulangi/putar semua hanya untuk daftar Al-Qur'an;
+        // lagu biasa tetap berhenti di akhir seperti sebelumnya.
+        val berikutnya = if (daftarQuran) {
+            LogikaUlangi.indeksBerikutnya(modeUlangi, playlistInfo, currentIndex)
+        } else if (currentIndex < playlistUrls.size - 1) currentIndex + 1 else null
+        if (berikutnya != null) {
+            currentIndex = berikutnya
             playCurrentTrack()
         } else {
             stopSelfAndNotification()

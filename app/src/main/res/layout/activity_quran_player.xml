@@ -60,4 +60,15 @@
         <Button android:id="@+id/btnQuranPlayPause" android:layout_width="80dp" android:layout_height="80dp" android:text="JEDA" android:backgroundTint="#14B8A6" app:cornerRadius="40dp" android:layout_marginHorizontal="16dp" android:contentDescription="Jeda"/>
         <Button android:id="@+id/btnNextAyatJuz" android:layout_width="50dp" android:layout_height="50dp" android:text="&gt;&gt;" android:contentDescription="Ayat berikutnya" android:backgroundTint="#64748B" app:cornerRadius="25dp" android:visibility="gone" android:layout_marginStart="8dp"/>
     </LinearLayout>
+
+    <Button
+        android:id="@+id/btnMenuUlangi"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="32dp"
+        android:text="Menu ulangi: Putar normal, tanpa mengulang"
+        android:backgroundTint="#334155"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
 </androidx.constraintlayout.widget.ConstraintLayout>
