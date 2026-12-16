@@ -27,6 +27,7 @@ class MusicService : Service() {
     private var playlistInfo: ArrayList<TrekQuran> = ArrayList()
     private var daftarQuran = false
     private var modeUlangi: ModeUlangi = ModeUlangi.NORMAL
+    private var modePemutarQuran: String = "TEKS"
     private var currentIndex: Int = 0
     private var isPlaying: Boolean = false
     private var currentTitle: String = "Audio"
@@ -120,11 +121,12 @@ class MusicService : Service() {
             "NEXT" -> playNextTrack()
             "PREV" -> playPrevTrack()
             "SET_ULANGI" -> {
-                modeUlangi = try {
+                val tempat = intent.getStringExtra("MODE_PEMUTAR") ?: modePemutarQuran
+                modeUlangi = LogikaUlangi.yangBerlaku(tempat, try {
                     ModeUlangi.valueOf(intent.getStringExtra("MODE_ULANGI") ?: ModeUlangi.NORMAL.name)
-                } catch (e: Exception) { ModeUlangi.NORMAL }
+                } catch (e: Exception) { ModeUlangi.NORMAL })
                 getSharedPreferences("pemutar", Context.MODE_PRIVATE).edit()
-                    .putString("mode_ulangi", modeUlangi.name).apply()
+                    .putString(LogikaUlangi.kunciSimpan(tempat), modeUlangi.name).apply()
             }
         }
 
@@ -153,6 +155,19 @@ class MusicService : Service() {
     }
 
     private fun generatePlaylistAndPlay(mode: String, qoriId: String, startIndex: Int) {
+        // Menu ulangi sendiri-sendiri per tempat; pilihan ayat/juz
+        // yang tersimpan dari menu Al-Qur'an tidak berlaku di Audio
+        // Al-Qur'an surat penuh, jadi di sana kembali normal.
+        modePemutarQuran = mode
+        val prefsUlangi = getSharedPreferences("pemutar", Context.MODE_PRIVATE)
+        modeUlangi = LogikaUlangi.yangBerlaku(mode, try {
+            ModeUlangi.valueOf(
+                prefsUlangi.getString(
+                    LogikaUlangi.kunciSimpan(mode),
+                    prefsUlangi.getString("mode_ulangi", ModeUlangi.NORMAL.name)
+                ) ?: ModeUlangi.NORMAL.name
+            )
+        } catch (e: Exception) { ModeUlangi.NORMAL })
         CoroutineScope(Dispatchers.Default).launch {
             val qori = DataQori.QORI_AYAT_ONLY.find { it.id == qoriId } ?: DataQori.QORI_AYAT_ONLY[0]
             val fullQori = DataQori.QORI_SURAT_ONLY.find { it.id == qoriId } ?: DataQori.QORI_SURAT_ONLY[0]

@@ -30,13 +30,43 @@ class ModeUlangiTest {
             LogikaUlangi.pilihan("TEKS").map { it.label },
             LogikaUlangi.pilihan("JUZ").map { it.label }
         )
-        // Audio Al-Qur'an surat penuh: tanpa konteks ayat.
+        // Audio Al-Qur'an hanya surat penuh: tidak ada ayat,
+        // tidak ada juz. Hanya ulangi surat, putar semua, normal.
         assertEquals(
             listOf(
                 "Putar normal, tanpa mengulang", "Ulangi surat ini",
-                "Ulangi juz ini", "Putar semua"
+                "Putar semua"
             ),
             LogikaUlangi.pilihan("FULL").map { it.label }
+        )
+    }
+
+    @Test fun tiapTempatMenuUlangiSendiriSendiri() {
+        // Kunci simpanan terpisah per tempat, tidak jadi satu.
+        assertEquals("mode_ulangi_quran", LogikaUlangi.kunciSimpan("TEKS"))
+        assertEquals("mode_ulangi_juz", LogikaUlangi.kunciSimpan("JUZ"))
+        assertEquals("mode_ulangi_audio", LogikaUlangi.kunciSimpan("FULL"))
+        // Pilihan ayat/juz dari menu Al-Qur'an tidak berlaku di
+        // Audio surat penuh: kembali normal, bukan mengulang juz.
+        assertEquals(ModeUlangi.NORMAL, LogikaUlangi.yangBerlaku("FULL", ModeUlangi.JUZ))
+        assertEquals(ModeUlangi.NORMAL, LogikaUlangi.yangBerlaku("FULL", ModeUlangi.AYAT))
+        assertEquals(ModeUlangi.SURAT, LogikaUlangi.yangBerlaku("FULL", ModeUlangi.SURAT))
+        assertEquals(ModeUlangi.JUZ, LogikaUlangi.yangBerlaku("TEKS", ModeUlangi.JUZ))
+        assertEquals(ModeUlangi.AYAT, LogikaUlangi.yangBerlaku("JUZ", ModeUlangi.AYAT))
+        // Label dialog persis, yang aktif terbaca dipilih sekali.
+        assertEquals(
+            listOf(
+                "Putar normal, tanpa mengulang", "Ulangi ayat ini, dipilih",
+                "Ulangi surat ini", "Ulangi juz ini", "Putar semua"
+            ),
+            LogikaUlangi.labelPilihan("TEKS", ModeUlangi.AYAT)
+        )
+        assertEquals(
+            listOf(
+                "Putar normal, tanpa mengulang", "Ulangi surat ini",
+                "Putar semua, dipilih"
+            ),
+            LogikaUlangi.labelPilihan("FULL", ModeUlangi.SEMUA)
         )
     }
 
@@ -78,9 +108,10 @@ class ModeUlangiTest {
         // Akhir juz 1 (Al-Baqarah ayat 141) kembali ke Al-Fatihah ayat 1.
         val akhirJuz1 = daftar.indexOf(TrekQuran(2, 141, 1))
         assertEquals(0, LogikaUlangi.indeksBerikutnya(ModeUlangi.JUZ, daftar, akhirJuz1))
-        // Surat penuh: akhir juz 30 kembali ke surat pertama juz 30.
-        val penuh = daftarSuratPenuh()
-        assertEquals(77, LogikaUlangi.indeksBerikutnya(ModeUlangi.JUZ, penuh, 113))
+        // Audio surat penuh tidak punya pilihan ulangi juz sama
+        // sekali, jadi transisi juz tidak pernah dipakai di sana.
+        assertEquals(false, ModeUlangi.JUZ in LogikaUlangi.pilihan("FULL"))
+        assertEquals(false, ModeUlangi.AYAT in LogikaUlangi.pilihan("FULL"))
     }
 
     @Test fun putarSemuaBerputarTerus() {

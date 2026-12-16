@@ -88,26 +88,27 @@ class QuranPlayerActivity : AppCompatActivity() {
         findViewById<Button>(R.id.btnNextJuz).setOnClickListener { startService(Intent(this, MusicService::class.java).apply { action = "NEXT" }) }
         findViewById<Button>(R.id.btnPrevJuz).setOnClickListener { startService(Intent(this, MusicService::class.java).apply { action = "PREV" }) }
 
-        // Menu ulangi kontekstual: per ayat ada "Ulangi ayat ini";
-        // Audio Al-Qur'an surat penuh (FULL) tidak punya konteks ayat,
-        // jadi pilihannya ulangi surat, ulangi juz, dan putar semua.
+        // Menu ulangi sendiri-sendiri per tempat: Al-Qur'an per
+        // ayat/juz ada ulangi ayat dan juz; Audio Al-Qur'an surat
+        // penuh (FULL) hanya ulangi surat, putar semua, normal.
         val pilihanUlangi = LogikaUlangi.pilihan(mode)
+        val prefsUlangi = getSharedPreferences("pemutar", MODE_PRIVATE)
         var modeUlangi = try {
             ModeUlangi.valueOf(
-                getSharedPreferences("pemutar", MODE_PRIVATE)
-                    .getString("mode_ulangi", ModeUlangi.NORMAL.name) ?: ModeUlangi.NORMAL.name
+                prefsUlangi.getString(
+                    LogikaUlangi.kunciSimpan(mode),
+                    prefsUlangi.getString("mode_ulangi", ModeUlangi.NORMAL.name)
+                ) ?: ModeUlangi.NORMAL.name
             )
         } catch (e: Exception) { ModeUlangi.NORMAL }
-        if (modeUlangi !in pilihanUlangi) modeUlangi = ModeUlangi.NORMAL
+        modeUlangi = LogikaUlangi.yangBerlaku(mode, modeUlangi)
         val btnMenuUlangi = findViewById<Button>(R.id.btnMenuUlangi)
         fun tampilkanModeUlangi() {
             btnMenuUlangi.text = "Menu ulangi: ${modeUlangi.label}"
         }
         tampilkanModeUlangi()
         btnMenuUlangi.setOnClickListener {
-            val labelPilihan = pilihanUlangi.map {
-                if (it == modeUlangi) "${it.label}, dipilih" else it.label
-            }.toTypedArray()
+            val labelPilihan = LogikaUlangi.labelPilihan(mode, modeUlangi).toTypedArray()
             AlertDialog.Builder(this)
                 .setTitle("Menu ulangi")
                 .setItems(labelPilihan) { _, posisi ->
@@ -116,6 +117,7 @@ class QuranPlayerActivity : AppCompatActivity() {
                     startService(Intent(this, MusicService::class.java).apply {
                         action = "SET_ULANGI"
                         putExtra("MODE_ULANGI", modeUlangi.name)
+                        putExtra("MODE_PEMUTAR", mode)
                     })
                 }
                 .show()

@@ -44,11 +44,19 @@
         android:padding="8dp"
         app:layout_constraintBottom_toBottomOf="parent">
 
+        <Button
+            android:id="@+id/btnMenuUlangiSurah"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Menu ulangi: Putar normal, tanpa mengulang"
+            android:backgroundTint="#334155" />
+
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
-            android:gravity="center">
+            android:gravity="center"
+            android:layout_marginTop="8dp">
             <Button android:id="@+id/btnPrevSurah" android:layout_width="0dp" android:layout_weight="1" android:layout_height="40dp" android:text="Srt Sebelumnya" android:textSize="10sp" android:backgroundTint="#334155" android:layout_marginEnd="4dp" android:contentDescription="Surat Sebelumnya"/>
             <Button android:id="@+id/btnNextSurah" android:layout_width="0dp" android:layout_weight="1" android:layout_height="40dp" android:text="Srt Berikutnya" android:textSize="10sp" android:backgroundTint="#334155" android:layout_marginStart="4dp" android:contentDescription="Surat Berikutnya"/>
         </LinearLayout>

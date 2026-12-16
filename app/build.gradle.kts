@@ -11,8 +11,8 @@ android {
         applicationId = "com.lutfi.nusantaraai"
         minSdk = 24
         targetSdk = 34
-        versionCode = 38
-        versionName = "1.0.38"
+        versionCode = 39
+        versionName = "1.0.39"
 
         val apiKey = project.findProperty("AI_API_KEY")?.toString() ?: "KODE_API_ANDA_DI_SINI"
         buildConfigField("String", "AI_API_KEY", "\"$apiKey\"")

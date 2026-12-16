@@ -9,6 +9,7 @@ import android.os.Bundle
 import android.view.View
 import android.widget.Button
 import android.widget.TextView
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -93,6 +94,7 @@ class SurahActivity : AppCompatActivity() {
 
         muatAyatDariAssets(nomorSurahAktif, tvLoading)
         setupTombolKontrol()
+        setupMenuUlangi()
     }
 
     private fun muatAyatDariAssets(nomorSurah: Int, tvLoading: TextView) {
@@ -166,6 +168,46 @@ class SurahActivity : AppCompatActivity() {
                 adapterAyat.setHighlight(targetAyat - 1)
                 rvAyat.scrollToPosition(targetAyat - 1)
             }
+        }
+    }
+
+    /**
+     * Menu ulangi di menu Al-Qur'an sendiri, bukan hanya di Audio
+     * Al-Qur'an. TEKS (per ayat): ulangi ayat, surat, juz, putar
+     * semua, normal. FULL (surat penuh): hanya ulangi surat,
+     * putar semua, normal — tidak ada ayat, tidak ada juz.
+     */
+    private fun setupMenuUlangi() {
+        val pilihanUlangi = LogikaUlangi.pilihan(mode)
+        val prefsUlangi = getSharedPreferences("pemutar", MODE_PRIVATE)
+        var modeUlangi = try {
+            ModeUlangi.valueOf(
+                prefsUlangi.getString(
+                    LogikaUlangi.kunciSimpan(mode),
+                    prefsUlangi.getString("mode_ulangi", ModeUlangi.NORMAL.name)
+                ) ?: ModeUlangi.NORMAL.name
+            )
+        } catch (e: Exception) { ModeUlangi.NORMAL }
+        modeUlangi = LogikaUlangi.yangBerlaku(mode, modeUlangi)
+        val btnMenuUlangi = findViewById<Button>(R.id.btnMenuUlangiSurah)
+        fun tampilkanModeUlangi() {
+            btnMenuUlangi.text = "Menu ulangi: ${modeUlangi.label}"
+        }
+        tampilkanModeUlangi()
+        btnMenuUlangi.setOnClickListener {
+            val labelPilihan = LogikaUlangi.labelPilihan(mode, modeUlangi).toTypedArray()
+            AlertDialog.Builder(this)
+                .setTitle("Menu ulangi")
+                .setItems(labelPilihan) { _, posisi ->
+                    modeUlangi = pilihanUlangi[posisi]
+                    tampilkanModeUlangi()
+                    startService(Intent(this, MusicService::class.java).apply {
+                        action = "SET_ULANGI"
+                        putExtra("MODE_ULANGI", modeUlangi.name)
+                        putExtra("MODE_PEMUTAR", mode)
+                    })
+                }
+                .show()
         }
     }
 

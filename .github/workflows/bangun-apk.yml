@@ -153,8 +153,8 @@ jobs:
           body: |
             Nusantara AI v${{ env.VERSI }}
 
-            Nusantara AI update kali ini: menu ulangi di pemutar
-            Al-Qur'an dan Audio Al-Qur'an (ulangi ayat, surat, juz,
-            dan putar semua berputar terus), dan kumpulan doa
-            ditambah menjadi 103 doa.
+            Nusantara AI update kali ini: menu ulangi kini ada di
+            menu Al-Qur'an juga (ulangi ayat, surat, dan juz),
+            sedangkan Audio Al-Qur'an surat penuh hanya ulangi
+            surat, putar semua, atau putar normal.
           files: Nusantara-AI-v${{ env.VERSI }}.apk

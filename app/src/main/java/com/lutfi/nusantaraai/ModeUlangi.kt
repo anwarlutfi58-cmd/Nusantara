@@ -15,20 +15,39 @@ data class TrekQuran(val surat: Int, val ayat: Int, val juz: Int)
 object LogikaUlangi {
 
     /**
-     * Pilihan yang masuk akal pada konteks pemutarnya.
-     * TEKS dan JUZ memutar per ayat, jadi ada "Ulangi ayat ini".
-     * FULL (Audio Al-Qur'an surat penuh) tidak punya konteks ayat,
-     * jadi pilihan ayat tidak ditampilkan; surat, juz, dan putar
-     * semua tetap ada.
+     * Setiap tempat punya menu ulanginya sendiri-sendiri.
+     * Menu Al-Qur'an (TEKS per ayat dan JUZ) punya ayat dan juz,
+     * jadi pilihannya ulangi ayat, ulangi surat, ulangi juz,
+     * putar semua, dan putar normal tanpa mengulang.
+     * Audio Al-Qur'an (FULL) hanya surat penuh: tidak ada ayat,
+     * tidak ada juz, jadi pilihannya HANYA ulangi surat ini,
+     * putar semua, atau putar normal tanpa mengulang.
      */
     fun pilihan(modePemutar: String): List<ModeUlangi> =
         if (modePemutar == "FULL") {
-            listOf(ModeUlangi.NORMAL, ModeUlangi.SURAT, ModeUlangi.JUZ, ModeUlangi.SEMUA)
+            listOf(ModeUlangi.NORMAL, ModeUlangi.SURAT, ModeUlangi.SEMUA)
         } else {
             listOf(
                 ModeUlangi.NORMAL, ModeUlangi.AYAT, ModeUlangi.SURAT,
                 ModeUlangi.JUZ, ModeUlangi.SEMUA
             )
+        }
+
+    /** Kunci simpanan terpisah per tempat, tidak jadi satu. */
+    fun kunciSimpan(modePemutar: String): String = when (modePemutar) {
+        "FULL" -> "mode_ulangi_audio"
+        "JUZ" -> "mode_ulangi_juz"
+        else -> "mode_ulangi_quran"
+    }
+
+    /** Pilihan tersimpan yang tidak berlaku di tempat ini jadi normal. */
+    fun yangBerlaku(modePemutar: String, mode: ModeUlangi): ModeUlangi =
+        if (mode in pilihan(modePemutar)) mode else ModeUlangi.NORMAL
+
+    /** Label dialog menu ulangi; yang aktif terbaca ", dipilih" sekali. */
+    fun labelPilihan(modePemutar: String, aktif: ModeUlangi): List<String> =
+        pilihan(modePemutar).map {
+            if (it == aktif) "${it.label}, dipilih" else it.label
         }
 
     /** Juz yang memuat surat dan ayat tertentu (1..30). */
