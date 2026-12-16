@@ -94,3 +94,5 @@ object LogikaUlangi {
         }
     }
 }
+
+// Menu ulangi sendiri-sendiri per tempat (v1.0.40).
