@@ -5,13 +5,19 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import androidx.core.app.NotificationCompat
-import androidx.media.app.NotificationCompat.MediaStyle
 import android.support.v4.media.session.MediaSessionCompat
 
 /**
- * Notifikasi pemutaran seperti notifikasi YouTube saat memutar:
- * hanya tiga tombol yang diizinkan Lutfi — Putar/Jeda, Berikutnya, Tutup.
- * Tidak ada tombol lain (termasuk Sebelumnya) di notifikasi ini.
+ * Notifikasi pemutaran: hanya tiga tombol yang diizinkan Lutfi —
+ * Putar/Jeda, Berikutnya, Tutup, berurutan, Tutup di sebelah
+ * Berikutnya. Tidak ada tombol lain di notifikasi ini.
+ *
+ * Sengaja TANPA MediaStyle dan tanpa token sesi media: sejak
+ * Android 13 panel media sistem menggambar tombolnya sendiri dari
+ * sesi media dan mengabaikan aksi notifikasi, sehingga tombol
+ * Tutup yang terpasang tidak tampil di sebelah Berikutnya di HP
+ * nyata walau uji render membuktikan aksinya ada. Notifikasi
+ * biasa menampilkan ketiga aksinya apa adanya.
  */
 object NotifikasiPemutaran {
 
@@ -28,7 +34,7 @@ object NotifikasiPemutaran {
         context: Context,
         judul: String,
         sedangMemutar: Boolean,
-        sesi: MediaSessionCompat?
+        @Suppress("UNUSED_PARAMETER") sesi: MediaSessionCompat?
     ): Notification {
         fun pending(requestCode: Int, aksi: String): PendingIntent {
             val intent = Intent(context, MusicService::class.java).apply { action = aksi }
@@ -43,12 +49,6 @@ object NotifikasiPemutaran {
         val tutup = pending(3, "STOP")
         val label = labelTombol(sedangMemutar)
 
-        val gaya = MediaStyle()
-            .setShowActionsInCompactView(0, 1, 2)
-            .setShowCancelButton(true)
-            .setCancelButtonIntent(tutup)
-        if (sesi != null) gaya.setMediaSession(sesi.sessionToken)
-
         return NotificationCompat.Builder(context, CHANNEL_ID)
             .setContentTitle(judul)
             .setContentText("Nusantara AI")
@@ -56,7 +56,6 @@ object NotifikasiPemutaran {
             .setOngoing(sedangMemutar)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setPriority(NotificationCompat.PRIORITY_LOW)
-            .setStyle(gaya)
             .addAction(
                 if (sedangMemutar) android.R.drawable.ic_media_pause
                 else android.R.drawable.ic_media_play,

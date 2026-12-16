@@ -155,6 +155,7 @@ jobs:
 
             Nusantara AI update kali ini: menu ulangi kini ada di
             menu Al-Qur'an juga (ulangi ayat, surat, dan juz),
-            sedangkan Audio Al-Qur'an surat penuh hanya ulangi
-            surat, putar semua, atau putar normal.
+            Audio Al-Qur'an surat penuh hanya ulangi surat, putar
+            semua, atau putar normal, dan tombol Tutup kini tampil
+            di notifikasi pemutar di sebelah Berikutnya.
           files: Nusantara-AI-v${{ env.VERSI }}.apk

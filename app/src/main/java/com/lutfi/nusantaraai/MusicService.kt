@@ -32,6 +32,7 @@ class MusicService : Service() {
     private var isPlaying: Boolean = false
     private var currentTitle: String = "Audio"
     private var jumlahErrorBeruntun = 0
+    private var dihentikanPengguna = false
     
     private val client = OkHttpClient()
     private val TG_TOKEN get() = TokenTelegram.ambil(this)
@@ -130,6 +131,8 @@ class MusicService : Service() {
             }
         }
 
+        if (action == "RESUME" || intent?.getStringExtra("LINK") != null ||
+            intent?.getStringExtra("MODE") != null) dihentikanPengguna = false
         val linkLagu = intent?.getStringExtra("LINK")
         if (!linkLagu.isNullOrBlank()) {
             val judul = intent.getStringExtra("JUDUL") ?: "Lagu"
@@ -351,6 +354,7 @@ class MusicService : Service() {
                     }
                     mediaPlayer?.prepareAsync()
                     mediaPlayer?.setOnPreparedListener {
+                        if (dihentikanPengguna) return@setOnPreparedListener
                         jumlahErrorBeruntun = 0
                         it.start()
                         isPlaying = true
@@ -368,12 +372,17 @@ class MusicService : Service() {
     }
     
     private fun stopSelfAndNotification() {
+        // Tombol Tutup: berhenti, notifikasi hilang, dan tidak
+        // muncul lagi dari pekerjaan latar yang masih berjalan.
+        dihentikanPengguna = true
         try { mediaPlayer?.stop(); mediaPlayer?.reset() } catch (e: Exception) {}
         isPlaying = false
         updatePlaybackState(PlaybackStateCompat.STATE_STOPPED)
         mediaSession?.isActive = false
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) stopForeground(STOP_FOREGROUND_REMOVE)
         else @Suppress("DEPRECATION") stopForeground(true)
+        val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        manager.cancel(NOTIF_ID)
         stopSelf()
     }
 
@@ -386,6 +395,7 @@ class MusicService : Service() {
     }
 
     private fun updateNotification() {
+        if (dihentikanPengguna) return
         mediaSession?.setMetadata(
             android.support.v4.media.MediaMetadataCompat.Builder()
                 .putString(android.support.v4.media.MediaMetadataCompat.METADATA_KEY_TITLE, currentTitle)

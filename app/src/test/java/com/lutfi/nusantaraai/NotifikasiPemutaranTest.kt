@@ -38,6 +38,25 @@ class NotifikasiPemutaranTest {
         )
     }
 
+    @Test fun tanpaMediaStyleSupayaTutupTampilDiHpNyata() {
+        // Panel media Android 13+ mengabaikan aksi notifikasi
+        // MediaStyle, jadi tombol Tutup hilang di sebelah
+        // Berikutnya. Notifikasi harus gaya biasa dengan tiga
+        // aksi berurutan dan intent hapus = Tutup.
+        val konteks = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val notifikasi =
+            NotifikasiPemutaran.buat(konteks, "Al-Fatihah Ayat 1", true, null)
+        assertEquals(
+            listOf("Jeda", "Berikutnya", "Tutup"),
+            notifikasi.actions.map { it.title.toString() }
+        )
+        val templat = notifikasi.extras.getString(Notification.EXTRA_TEMPLATE)
+        assertEquals(false, templat?.contains("MediaStyle") ?: false)
+        assertEquals(true, notifikasi.deleteIntent != null)
+        assertEquals(true, notifikasi.contentIntent == null ||
+            notifikasi.actions.size == 3)
+    }
+
     @Test fun judulTampilDiNotifikasi() {
         val konteks = ApplicationProvider.getApplicationContext<android.content.Context>()
         val notifikasi =
