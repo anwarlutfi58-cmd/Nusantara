@@ -158,9 +158,10 @@ class MusicService : Service() {
     }
 
     private fun generatePlaylistAndPlay(mode: String, qoriId: String, startIndex: Int) {
-        // Menu ulangi sendiri-sendiri per tempat; pilihan ayat/juz
-        // yang tersimpan dari menu Al-Qur'an tidak berlaku di Audio
-        // Al-Qur'an surat penuh, jadi di sana kembali normal.
+        // Menu ulangi persis per tempat; pilihan tersimpan yang
+        // tidak berlaku di tempat ini (mis. ulangi juz di tempat
+        // per ayat, ulangi surat di tempat per juz) kembali
+        // normal di sana.
         modePemutarQuran = mode
         val prefsUlangi = getSharedPreferences("pemutar", Context.MODE_PRIVATE)
         modeUlangi = LogikaUlangi.yangBerlaku(mode, try {

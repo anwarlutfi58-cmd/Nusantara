@@ -5,8 +5,10 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 /**
- * Bukti transisi menu ulangi/putar semua di kedua konteks:
- * Al-Qur'an per ayat (TEKS/JUZ) dan Audio Al-Qur'an surat penuh (FULL).
+ * Bukti menu ulangi persis per tempat (koreksi Lutfi 17 Des 2026):
+ * per ayat (TEKS) hanya ulangi ayat dan surat, tanpa juz;
+ * per juz (JUZ) ulangi ayat dan juz; surat penuh (FULL) hanya
+ * ulangi surat. Putar semua dan putar normal di ketiga tempat.
  */
 class ModeUlangiTest {
 
@@ -19,19 +21,28 @@ class ModeUlangiTest {
         DataQuran.ambilDataSurah().map { TrekQuran(it.nomor, 0, LogikaUlangi.juzDari(it.nomor, 1)) }
 
     @Test fun pilihanKontekstualDanLabelnya() {
+        // Audio per ayat: pengulangan hanya dua, ulangi ayat ini
+        // dan ulangi surat ini. Tidak ada ulangi juz di situ.
         assertEquals(
             listOf(
                 "Putar normal, tanpa mengulang", "Ulangi ayat ini",
-                "Ulangi surat ini", "Ulangi juz ini", "Putar semua"
+                "Ulangi surat ini", "Putar semua"
             ),
             LogikaUlangi.pilihan("TEKS").map { it.label }
         )
+        assertEquals(false, ModeUlangi.JUZ in LogikaUlangi.pilihan("TEKS"))
+        // Putar per juz: baru ada ulangi ayat ini dan ulangi juz
+        // ini. Tidak ada ulangi surat di situ.
         assertEquals(
-            LogikaUlangi.pilihan("TEKS").map { it.label },
+            listOf(
+                "Putar normal, tanpa mengulang", "Ulangi ayat ini",
+                "Ulangi juz ini", "Putar semua"
+            ),
             LogikaUlangi.pilihan("JUZ").map { it.label }
         )
-        // Audio Al-Qur'an hanya surat penuh: tidak ada ayat,
-        // tidak ada juz. Hanya ulangi surat, putar semua, normal.
+        assertEquals(false, ModeUlangi.SURAT in LogikaUlangi.pilihan("JUZ"))
+        // Putar full surah: ulangi surat ini saja, tidak ada
+        // ayat, tidak ada juz.
         assertEquals(
             listOf(
                 "Putar normal, tanpa mengulang", "Ulangi surat ini",
@@ -39,6 +50,8 @@ class ModeUlangiTest {
             ),
             LogikaUlangi.pilihan("FULL").map { it.label }
         )
+        assertEquals(false, ModeUlangi.AYAT in LogikaUlangi.pilihan("FULL"))
+        assertEquals(false, ModeUlangi.JUZ in LogikaUlangi.pilihan("FULL"))
     }
 
     @Test fun tiapTempatMenuUlangiSendiriSendiri() {
@@ -46,20 +59,33 @@ class ModeUlangiTest {
         assertEquals("mode_ulangi_quran", LogikaUlangi.kunciSimpan("TEKS"))
         assertEquals("mode_ulangi_juz", LogikaUlangi.kunciSimpan("JUZ"))
         assertEquals("mode_ulangi_audio", LogikaUlangi.kunciSimpan("FULL"))
-        // Pilihan ayat/juz dari menu Al-Qur'an tidak berlaku di
-        // Audio surat penuh: kembali normal, bukan mengulang juz.
+        // Pilihan tersimpan yang tidak berlaku di tempat itu
+        // kembali normal di sana: ulangi juz tidak berlaku di
+        // tempat per ayat, ulangi surat tidak berlaku di tempat
+        // per juz, ayat/juz tidak berlaku di surat penuh.
+        assertEquals(ModeUlangi.NORMAL, LogikaUlangi.yangBerlaku("TEKS", ModeUlangi.JUZ))
+        assertEquals(ModeUlangi.NORMAL, LogikaUlangi.yangBerlaku("JUZ", ModeUlangi.SURAT))
         assertEquals(ModeUlangi.NORMAL, LogikaUlangi.yangBerlaku("FULL", ModeUlangi.JUZ))
         assertEquals(ModeUlangi.NORMAL, LogikaUlangi.yangBerlaku("FULL", ModeUlangi.AYAT))
-        assertEquals(ModeUlangi.SURAT, LogikaUlangi.yangBerlaku("FULL", ModeUlangi.SURAT))
-        assertEquals(ModeUlangi.JUZ, LogikaUlangi.yangBerlaku("TEKS", ModeUlangi.JUZ))
+        assertEquals(ModeUlangi.SURAT, LogikaUlangi.yangBerlaku("TEKS", ModeUlangi.SURAT))
+        assertEquals(ModeUlangi.JUZ, LogikaUlangi.yangBerlaku("JUZ", ModeUlangi.JUZ))
+        assertEquals(ModeUlangi.AYAT, LogikaUlangi.yangBerlaku("TEKS", ModeUlangi.AYAT))
         assertEquals(ModeUlangi.AYAT, LogikaUlangi.yangBerlaku("JUZ", ModeUlangi.AYAT))
+        assertEquals(ModeUlangi.SURAT, LogikaUlangi.yangBerlaku("FULL", ModeUlangi.SURAT))
         // Label dialog persis, yang aktif terbaca dipilih sekali.
         assertEquals(
             listOf(
                 "Putar normal, tanpa mengulang", "Ulangi ayat ini, dipilih",
-                "Ulangi surat ini", "Ulangi juz ini", "Putar semua"
+                "Ulangi surat ini", "Putar semua"
             ),
             LogikaUlangi.labelPilihan("TEKS", ModeUlangi.AYAT)
+        )
+        assertEquals(
+            listOf(
+                "Putar normal, tanpa mengulang", "Ulangi ayat ini",
+                "Ulangi juz ini, dipilih", "Putar semua"
+            ),
+            LogikaUlangi.labelPilihan("JUZ", ModeUlangi.JUZ)
         )
         assertEquals(
             listOf(
@@ -108,10 +134,11 @@ class ModeUlangiTest {
         // Akhir juz 1 (Al-Baqarah ayat 141) kembali ke Al-Fatihah ayat 1.
         val akhirJuz1 = daftar.indexOf(TrekQuran(2, 141, 1))
         assertEquals(0, LogikaUlangi.indeksBerikutnya(ModeUlangi.JUZ, daftar, akhirJuz1))
-        // Audio surat penuh tidak punya pilihan ulangi juz sama
-        // sekali, jadi transisi juz tidak pernah dipakai di sana.
+        // Ulangi juz hanya ada di tempat per juz; tempat per ayat
+        // dan surat penuh tidak punya pilihan itu sama sekali.
+        assertEquals(false, ModeUlangi.JUZ in LogikaUlangi.pilihan("TEKS"))
         assertEquals(false, ModeUlangi.JUZ in LogikaUlangi.pilihan("FULL"))
-        assertEquals(false, ModeUlangi.AYAT in LogikaUlangi.pilihan("FULL"))
+        assertEquals(true, ModeUlangi.JUZ in LogikaUlangi.pilihan("JUZ"))
     }
 
     @Test fun putarSemuaBerputarTerus() {

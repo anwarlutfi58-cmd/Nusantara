@@ -88,9 +88,10 @@ class QuranPlayerActivity : AppCompatActivity() {
         findViewById<Button>(R.id.btnNextJuz).setOnClickListener { startService(Intent(this, MusicService::class.java).apply { action = "NEXT" }) }
         findViewById<Button>(R.id.btnPrevJuz).setOnClickListener { startService(Intent(this, MusicService::class.java).apply { action = "PREV" }) }
 
-        // Menu ulangi sendiri-sendiri per tempat: Al-Qur'an per
-        // ayat/juz ada ulangi ayat dan juz; Audio Al-Qur'an surat
-        // penuh (FULL) hanya ulangi surat, putar semua, normal.
+        // Menu ulangi persis per tempat: per ayat hanya ulangi
+        // ayat dan surat (tanpa juz); per juz ulangi ayat dan
+        // juz; surat penuh (FULL) hanya ulangi surat. Putar
+        // semua dan putar normal ada di ketiga tempat itu.
         val pilihanUlangi = LogikaUlangi.pilihan(mode)
         val prefsUlangi = getSharedPreferences("pemutar", MODE_PRIVATE)
         var modeUlangi = try {

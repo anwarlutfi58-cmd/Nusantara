@@ -15,23 +15,30 @@ data class TrekQuran(val surat: Int, val ayat: Int, val juz: Int)
 object LogikaUlangi {
 
     /**
-     * Setiap tempat punya menu ulanginya sendiri-sendiri.
-     * Menu Al-Qur'an (TEKS per ayat dan JUZ) punya ayat dan juz,
-     * jadi pilihannya ulangi ayat, ulangi surat, ulangi juz,
-     * putar semua, dan putar normal tanpa mengulang.
-     * Audio Al-Qur'an (FULL) hanya surat penuh: tidak ada ayat,
-     * tidak ada juz, jadi pilihannya HANYA ulangi surat ini,
-     * putar semua, atau putar normal tanpa mengulang.
+     * Setiap tempat punya menu ulanginya sendiri-sendiri, persis
+     * koreksi Lutfi 17 Des 2026:
+     * - Audio per ayat (TEKS, teks per ayat): pengulangan hanya
+     *   dua, ulangi ayat ini dan ulangi surat ini. Tidak ada
+     *   ulangi juz di situ, karena juz berkelompok sendiri,
+     *   beda pengulangan dan beda tampilannya.
+     * - Putar per juz (JUZ): baru ada ulangi ayat ini dan
+     *   ulangi juz ini. Tidak ada ulangi surat di situ.
+     * - Putar per surat / full surah (FULL): ulangi surat ini
+     *   saja, tidak ada ayat, tidak ada juz.
+     * Putar semua tampil di ketiga tempat itu karena ketiganya
+     * memutar daftar Al-Qur'an yang sama dari Al-Fatihah sampai
+     * An-Nas lalu mengulang; putar normal berarti selesai di
+     * An-Nas dan tidak lanjut.
      */
-    fun pilihan(modePemutar: String): List<ModeUlangi> =
-        if (modePemutar == "FULL") {
-            listOf(ModeUlangi.NORMAL, ModeUlangi.SURAT, ModeUlangi.SEMUA)
-        } else {
-            listOf(
-                ModeUlangi.NORMAL, ModeUlangi.AYAT, ModeUlangi.SURAT,
-                ModeUlangi.JUZ, ModeUlangi.SEMUA
-            )
-        }
+    fun pilihan(modePemutar: String): List<ModeUlangi> = when (modePemutar) {
+        "FULL" -> listOf(ModeUlangi.NORMAL, ModeUlangi.SURAT, ModeUlangi.SEMUA)
+        "JUZ" -> listOf(
+            ModeUlangi.NORMAL, ModeUlangi.AYAT, ModeUlangi.JUZ, ModeUlangi.SEMUA
+        )
+        else -> listOf(
+            ModeUlangi.NORMAL, ModeUlangi.AYAT, ModeUlangi.SURAT, ModeUlangi.SEMUA
+        )
+    }
 
     /** Kunci simpanan terpisah per tempat, tidak jadi satu. */
     fun kunciSimpan(modePemutar: String): String = when (modePemutar) {
@@ -95,4 +102,4 @@ object LogikaUlangi {
     }
 }
 
-// Menu ulangi sendiri-sendiri per tempat (v1.0.40).
+// Menu ulangi persis per tempat (v1.0.41, koreksi Lutfi 17 Des 2026).

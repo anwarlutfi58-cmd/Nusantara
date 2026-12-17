@@ -173,9 +173,10 @@ class SurahActivity : AppCompatActivity() {
 
     /**
      * Menu ulangi di menu Al-Qur'an sendiri, bukan hanya di Audio
-     * Al-Qur'an. TEKS (per ayat): ulangi ayat, surat, juz, putar
-     * semua, normal. FULL (surat penuh): hanya ulangi surat,
-     * putar semua, normal — tidak ada ayat, tidak ada juz.
+     * Al-Qur'an. TEKS (per ayat): hanya ulangi ayat ini dan
+     * ulangi surat ini, tanpa ulangi juz. FULL (surat penuh):
+     * hanya ulangi surat ini, tidak ada ayat, tidak ada juz.
+     * Putar semua dan putar normal ada di kedua tempat itu.
      */
     private fun setupMenuUlangi() {
         val pilihanUlangi = LogikaUlangi.pilihan(mode)
