@@ -254,15 +254,9 @@ class NovelActivity : AppCompatActivity() {
     private fun generateChapter(chapterNum: Int) {
         lifecycleScope.launch {
             val p = currentParams
-            val key = ApiKeyManager.getNextKey(this@NovelActivity)
-            if (key == null) {
-                Toast.makeText(this@NovelActivity, "API Key kosong", Toast.LENGTH_SHORT).show()
-                showForm(); return@launch
-            }
-
             val sysPrompt = "Anda penulis novel profesional. Gaya: ${p["gaya"]}. Bahasa Indonesia natural."
             val konteksSebelumnya = if (storyHistory.isNotEmpty()) "Lanjutkan dari: ${storyHistory.last().takeLast(800)}" else "Ini bab pertama."
-            
+
             var haremInfo = ""
             if (!p["harem"].isNullOrBlank()) {
                 haremInfo = "Cerita Harem dengan karakter:\n${p["harem"]}"
@@ -270,41 +264,19 @@ class NovelActivity : AppCompatActivity() {
 
             val userPrompt = "Tulis Bab $chapterNum dari ${p["total"]}. Genre: ${p["genre"]}. MC: ${p["mc"]} (${p["mcTrait"]}, ${p["mcNegara"]}/${p["mcGender"]}). Musuh: ${p["enemy"]} (${p["enemyTrait"]}, ${p["enemyNegara"]}/${p["enemyGender"]}). POV: ${p["pov"]}. Target ${p["kata"]}. $haremInfo $konteksSebelumnya. Langsung tulis cerita tanpa pembuka."
 
-            try {
-                val jsonBody = JSONObject().apply {
-                    put("contents", org.json.JSONArray().apply {
-                        put(JSONObject().apply { put("parts", org.json.JSONArray().apply { put(JSONObject().apply { put("text", userPrompt) }) }) })
-                    })
-                    put("systemInstruction", JSONObject().apply {
-                        put("parts", org.json.JSONArray().apply { put(JSONObject().apply { put("text", sysPrompt) }) })
-                    })
-                }
-                val url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=$key"
-                val req = Request.Builder().url(url)
-                    .post(jsonBody.toString().toRequestBody("application/json".toMediaType())).build()
-                val res = withContext(Dispatchers.IO) { client.newCall(req).execute() }
-                val body = res.body?.string() ?: ""
-
-                if (res.isSuccessful) {
-                    val json = JSONObject(body)
-                    if (json.has("candidates")) {
-                        val text = json.getJSONArray("candidates").getJSONObject(0)
-                            .getJSONObject("content").getJSONArray("parts").getJSONObject(0).getString("text")
-                        storyHistory.add(text)
-                        withContext(Dispatchers.Main) { tampilkanChapter(chapterNum, text) }
-                    } else {
-                        ApiKeyManager.tandaiGagal(this@NovelActivity, key)
-                        withContext(Dispatchers.Main) { generateChapter(chapterNum) }
-                    }
-                } else {
-                    ApiKeyManager.tandaiGagal(this@NovelActivity, key)
-                    withContext(Dispatchers.Main) { generateChapter(chapterNum) }
-                }
-            } catch (e: Exception) {
-                withContext(Dispatchers.Main) {
-                    Toast.makeText(this@NovelActivity, "Error: ${e.message}", Toast.LENGTH_SHORT).show()
-                    showForm()
-                }
+            // Token bawaan berurutan lewat GeminiAi; kegagalan berhenti
+            // jujur (dulu kegagalan mengulang generateChapter tanpa
+            // batas). Model mengikuti Pengaturan API, bawaan
+            // gemini-3.5-flash-lite yang terbukti hidup.
+            val hasil = withContext(Dispatchers.IO) {
+                GeminiAi.panggil(this@NovelActivity, client, userPrompt, sysPrompt)
+            }
+            if (hasil.teks != null) {
+                storyHistory.add(hasil.teks)
+                tampilkanChapter(chapterNum, hasil.teks)
+            } else {
+                Toast.makeText(this@NovelActivity, hasil.pesan, Toast.LENGTH_LONG).show()
+                showForm()
             }
         }
     }

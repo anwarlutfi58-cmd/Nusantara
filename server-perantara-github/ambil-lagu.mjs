@@ -12,6 +12,17 @@
 // Release "lagu-telegram", karena aplikasi tidak bisa mengunduhnya
 // dari Telegram tanpa token.
 //
+// TOKEN AI BAWAAN: Lutfi mengirim token Gemini ke bot yang sama
+// dengan format persis "TOKEN AI 1 <token>", "TOKEN AI 2 <token>",
+// "TOKEN AI 3 <token>". Token disimpan berurutan 1 sampai 3 ke
+// data/token-ai.json terenkripsi AES-256-GCM (format terenkripsi-v1,
+// kunci rakitan yang sama dengan daftar lagu) supaya aplikasi bisa
+// memakai AI tanpa pemakai mengisi token. Nilai token TIDAK pernah
+// dicatat ke log. Batas jujur: ini BUKAN server aman — aplikasi
+// mendekripsi bundelnya sendiri, jadi pembongkar ahli bisa merakit
+// kunci dan mengambil token lalu menyalahgunakan kuotanya. Token
+// tidak pernah ada sebagai teks polos di repo/APK/log/antarmuka.
+//
 // PERLINDUNGAN: daftar lagu ditulis terenkripsi AES-GCM dan berkas
 // lagu diterbitkan terenkripsi, jadi tautan/nama lagu tidak terbaca
 // di repo publik dan unduhan berkasnya tidak bisa diputar di luar
@@ -110,6 +121,51 @@ export function idTelegram(fileId) {
   return "tg:" + createHash("sha256").update(fileId).digest("hex").slice(0, 24);
 }
 
+/**
+ * Membaca pesan token AI bawaan: "TOKEN AI 1 <token>" (nomor 1-3).
+ * Mengembalikan {nomor, token} atau null. Nilai token tidak pernah
+ * dicatat ke log oleh pemanggil mana pun.
+ */
+export function parseTokenAi(update) {
+  const message = update.message || update.channel_post || update.edited_message;
+  const teks = ((message && (message.text || message.caption)) || "").trim();
+  const m = teks.match(/^TOKEN AI ([123])\s+(\S+)$/i);
+  if (!m) return null;
+  const token = m[2].trim();
+  if (token.length < 20 || token.length > 200 || !/^[A-Za-z0-9._-]+$/.test(token)) return null;
+  return { nomor: parseInt(m[1], 10), token };
+}
+
+/** Bundel token AI: tiga slot berurutan, string kosong = belum diisi. */
+export function bacaBundelToken(json) {
+  const slot = ["", "", ""];
+  try {
+    const polos = adalahTerenkripsi(json || "") ? dekripsiTeks(json) : json;
+    const data = JSON.parse(polos || "{}");
+    const daftar = Array.isArray(data.token) ? data.token : [];
+    for (let i = 0; i < 3; i++) {
+      if (typeof daftar[i] === "string") slot[i] = daftar[i].trim();
+    }
+  } catch (_) { /* rusak/kosong: mulai dari slot kosong, jangan crash */ }
+  return slot;
+}
+
+/** Mengisi/mengganti token pada nomornya. True bila berubah. */
+export function terapkanTokenAi(slot, hasil) {
+  if (!hasil || hasil.nomor < 1 || hasil.nomor > 3) return false;
+  if (slot[hasil.nomor - 1] === hasil.token) return false;
+  slot[hasil.nomor - 1] = hasil.token;
+  return true;
+}
+
+/** Bundel terenkripsi siap tulis ke data/token-ai.json. */
+export function buatBundelToken(slot) {
+  return enkripsiTeks(JSON.stringify({
+    format: "token-ai-v1",
+    token: [slot[0] || "", slot[1] || "", slot[2] || ""],
+  }));
+}
+
 export function kunciIdentitas(link) {
   const id = idDrive(link || "");
   if (id) return `drive:${id}`;
@@ -181,7 +237,7 @@ export function namaAssetDrive(idBerkasDrive) {
  * (lagu tetap dicatat sebagai telegram:<file_id> dan dicoba lagi
  * pada jalan berikutnya).
  */
-export async function ambilPesanBot(keadaan, token, fetchFn, unggahAudio, unggahDrive = null) {
+export async function ambilPesanBot(keadaan, token, fetchFn, unggahAudio, unggahDrive = null, tokenAi = null) {
   let berubah = false;
   for (let tahap = 0; tahap < 20; tahap++) {
     const res = await fetchFn(
@@ -194,6 +250,13 @@ export async function ambilPesanBot(keadaan, token, fetchFn, unggahAudio, unggah
       if (typeof update.update_id === "number" && update.update_id >= keadaan.offset) {
         keadaan.offset = update.update_id + 1;
         berubah = true;
+      }
+      const tokenBaru = parseTokenAi(update);
+      if (tokenBaru) {
+        // Pesan token AI: simpan ke slotnya, jangan perlakukan
+        // sebagai lagu, dan jangan pernah mencatat nilainya.
+        if (tokenAi && terapkanTokenAi(tokenAi.slot, tokenBaru)) tokenAi.berubah = true;
+        continue;
       }
       const hasil = parseUpdate(update);
       if (hasil && tambahLagu(keadaan, hasil.album, hasil.lagu)) berubah = true;
@@ -330,9 +393,17 @@ async function utama() {
   const isiLama = existsSync(berkasData) ? readFileSync(berkasData, "utf8") : "{}";
   const keadaan = bacaKeadaan(isiLama);
   const sebelum = JSON.stringify(keadaan);
+  const berkasToken = process.env.TOKEN_AI_FILE || "data/token-ai.json";
+  const isiTokenLama = existsSync(berkasToken) ? readFileSync(berkasToken, "utf8") : "";
+  const tokenAi = { slot: bacaBundelToken(isiTokenLama), berubah: false };
   const penerbit = buatPenerbit();
   await ambilPesanBot(keadaan, token, fetch,
-    buatPengunggah(token, fetch, penerbit), buatPengunggahDrive(fetch, penerbit));
+    buatPengunggah(token, fetch, penerbit), buatPengunggahDrive(fetch, penerbit), tokenAi);
+  if (tokenAi.berubah || !adalahTerenkripsi(isiTokenLama)) {
+    writeFileSync(berkasToken, buatBundelToken(tokenAi.slot));
+    const terisi = tokenAi.slot.filter((t) => t).length;
+    console.log(`Token AI bawaan diperbarui: ${terisi} token terisi (urutan 1 sampai 3).`);
+  }
   // Daftar selalu ditulis terenkripsi; format polos lama diganti
   // pada jalan ini juga walaupun tidak ada lagu baru.
   if (JSON.stringify(keadaan) !== sebelum || !adalahTerenkripsi(isiLama)) {

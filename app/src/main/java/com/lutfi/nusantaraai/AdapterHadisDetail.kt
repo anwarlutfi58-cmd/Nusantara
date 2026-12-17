@@ -58,61 +58,22 @@ class AdapterHadisDetail(private val listHadis: List<ModelHadis>) :
                 val hasil = panggilSyarahAi(context, hadis.arab)
                 holder.pbSyarah.visibility = View.GONE
                 
-                if (hasil != null) {
-                    holder.tvHasilSyarah.text = hasil
+                if (hasil.teks != null) {
+                    holder.tvHasilSyarah.text = hasil.teks
                     holder.tvHasilSyarah.visibility = View.VISIBLE
                 } else {
-                    Toast.makeText(context, "Gagal memuat syarah.", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, hasil.pesan, Toast.LENGTH_LONG).show()
                     holder.btnSyarah.visibility = View.VISIBLE
                 }
             }
         }
     }
 
-    private suspend fun panggilSyarahAi(context: Context, teksArab: String): String? = withContext(Dispatchers.IO) {
-        val key = ApiKeyManager.getNextKey(context) ?: return@withContext null
-        val model = ModelAiManager.getModelTerpilih(context)
-
-        try {
+    private suspend fun panggilSyarahAi(context: Context, teksArab: String): GeminiAi.Hasil =
+        withContext(Dispatchers.IO) {
             val systemPrompt = "Anda adalah ulama ahli hadis. Berikan terjemahan bahasa Indonesia dan penjelasan (syarah) singkat dari hadis yang diberikan. ATURAN WAJIB: JANGAN pernah menulis kalimat pembuka seperti 'Berikut terjemahannya' atau 'Sebagai AI'. Langsung berikan format:\n\n**Terjemahan:**\n[teks terjemahan]\n\n**Syarah:**\n[penjelasan]"
-            
-            val jsonBody = JSONObject().apply {
-                put("contents", org.json.JSONArray().apply {
-                    put(JSONObject().apply {
-                        put("parts", org.json.JSONArray().apply {
-                            put(JSONObject().apply { put("text", teksArab) })
-                        })
-                    })
-                })
-                put("systemInstruction", JSONObject().apply {
-                    put("parts", org.json.JSONArray().apply {
-                        put(JSONObject().apply { put("text", systemPrompt) })
-                    })
-                })
-            }
-
-            val url = "https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=$key"
-            val request = Request.Builder()
-                .url(url)
-                .post(jsonBody.toString().toRequestBody("application/json".toMediaType()))
-                .build()
-
-            val response = client.newCall(request).execute()
-            val body = response.body?.string() ?: ""
-
-            if (response.isSuccessful) {
-                val json = JSONObject(body)
-                if (json.has("candidates")) {
-                    return@withContext json.getJSONArray("candidates")
-                        .getJSONObject(0).getJSONObject("content")
-                        .getJSONArray("parts").getJSONObject(0).getString("text")
-                }
-            }
-            return@withContext null
-        } catch (e: Exception) {
-            return@withContext null
+            GeminiAi.panggil(context, client, teksArab, systemPrompt)
         }
-    }
 
     override fun getItemCount(): Int = listHadis.size
 }

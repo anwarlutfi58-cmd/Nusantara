@@ -195,11 +195,11 @@ class AiGeneratorActivity : AppCompatActivity() {
                 val hasil = panggilAI(prompt, systemPrompt)
                 loadingLayout.visibility = View.GONE
                 btnGenerate.isEnabled = true
-                if (hasil != null) {
-                    tvHasil.text = hasil
+                if (hasil.teks != null) {
+                    tvHasil.text = hasil.teks
                     cardResult.visibility = View.VISIBLE
                 } else {
-                    Toast.makeText(this@AiGeneratorActivity, "Gagal generate. Coba lagi.", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this@AiGeneratorActivity, hasil.pesan, Toast.LENGTH_LONG).show()
                 }
             } catch (e: Exception) {
                 loadingLayout.visibility = View.GONE
@@ -275,54 +275,10 @@ class AiGeneratorActivity : AppCompatActivity() {
         }
     }
 
-    private suspend fun panggilAI(prompt: String, systemPrompt: String): String? = withContext(Dispatchers.IO) {
-        val key = ApiKeyManager.getNextKey(this@AiGeneratorActivity) ?: return@withContext null
-        val model = ModelAiManager.getModelTerpilih(this@AiGeneratorActivity)
-
-        try {
-            val jsonBody = JSONObject().apply {
-                put("contents", org.json.JSONArray().apply {
-                    put(JSONObject().apply {
-                        put("parts", org.json.JSONArray().apply {
-                            put(JSONObject().apply { put("text", prompt) })
-                        })
-                    })
-                })
-                put("systemInstruction", JSONObject().apply {
-                    put("parts", org.json.JSONArray().apply {
-                        put(JSONObject().apply { put("text", systemPrompt) })
-                    })
-                })
-            }
-
-            val url = "https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=$key"
-            val request = Request.Builder()
-                .url(url)
-                .post(jsonBody.toString().toRequestBody("application/json".toMediaType()))
-                .build()
-
-            val response = client.newCall(request).execute()
-            val body = response.body?.string() ?: ""
-
-            if (response.isSuccessful) {
-                val json = JSONObject(body)
-                if (json.has("candidates")) {
-                    return@withContext json.getJSONArray("candidates")
-                        .getJSONObject(0).getJSONObject("content")
-                        .getJSONArray("parts").getJSONObject(0).getString("text")
-                } else {
-                    ApiKeyManager.tandaiGagal(this@AiGeneratorActivity, key)
-                    return@withContext null
-                }
-            } else if (response.code == 429 || response.code == 403) {
-                ApiKeyManager.tandaiGagal(this@AiGeneratorActivity, key)
-                return@withContext null
-            }
-            return@withContext null
-        } catch (e: Exception) {
-            return@withContext null
+    private suspend fun panggilAI(prompt: String, systemPrompt: String): GeminiAi.Hasil =
+        withContext(Dispatchers.IO) {
+            GeminiAi.panggil(this@AiGeneratorActivity, client, prompt, systemPrompt)
         }
-    }
 
     private fun copyResult() {
         val text = tvHasil.text.toString()

@@ -108,6 +108,9 @@ jobs:
         with:
           gradle-version: '8.2'
 
+      - name: Uji pipeline bot dan bundel token AI (Node, tiruan)
+        run: node --test server-perantara-github/ambil-lagu.test.mjs
+
       - name: Uji unit (parser Telegram dan data qari)
         run: |
           gradle testDebugUnitTest --no-daemon || {
@@ -137,6 +140,15 @@ jobs:
           cp "$APK" "Nusantara-AI-v$VER.apk"
           ls -lh "Nusantara-AI-v$VER.apk"
 
+      - name: Pindai token polos di APK (syarat rilis)
+        run: |
+          APK="Nusantara-AI-v${{ env.VERSI }}.apk"
+          if unzip -p "$APK" | grep -aqE 'AIza[A-Za-z0-9_-]{30,}'; then
+            echo "::error::Pola token Gemini polos ditemukan di APK. Rilis dihentikan."
+            exit 1
+          fi
+          echo "APK bersih dari pola token Gemini polos."
+
       - name: Simpan artefak APK
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
@@ -153,11 +165,10 @@ jobs:
           body: |
             Nusantara AI v${{ env.VERSI }}
 
-            Nusantara AI update kali ini: menu ulangi diperbaiki
-            persis per tempat. Audio per ayat hanya ulangi ayat
-            ini dan ulangi surat ini, putar per juz ada ulangi
-            ayat ini dan ulangi juz ini, putar full surah hanya
-            ulangi surat ini. Putar semua berputar Al-Fatihah
-            sampai An-Nas lalu mengulang, putar normal selesai
-            di An-Nas.
+            Nusantara AI update kali ini: AI langsung bisa dipakai
+            tanpa mengisi token, memakai token bawaan berurutan
+            (bila satu kena kuota, lanjut berikutnya). Model AI
+            diperbarui ke model yang terbukti hidup. Kunci API
+            sendiri di Pengaturan API tetap bisa dipakai dan
+            didahulukan.
           files: Nusantara-AI-v${{ env.VERSI }}.apk

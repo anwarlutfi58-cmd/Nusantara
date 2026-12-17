@@ -84,11 +84,7 @@ class AiChatActivity : AppCompatActivity() {
                 val balasan = panggilAI(text)
                 withContext(Dispatchers.Main) {
                     adapter.hideLoading()
-                    if (balasan != null) {
-                        adapter.addAiMessage(balasan)
-                    } else {
-                        adapter.addAiMessage("Maaf, terjadi kesalahan. Coba lagi.")
-                    }
+                    adapter.addAiMessage(balasan.teks ?: balasan.pesan)
                     rvChat.scrollToPosition(adapter.itemCount - 1)
                     btnKirim.isEnabled = true
                 }
@@ -103,53 +99,8 @@ class AiChatActivity : AppCompatActivity() {
         }
     }
 
-    private suspend fun panggilAI(pesan: String): String? = withContext(Dispatchers.IO) {
-        val key = ApiKeyManager.getNextKey(this@AiChatActivity) ?: return@withContext null
-        val model = ModelAiManager.getModelTerpilih(this@AiChatActivity)
-        
-        try {
-            val jsonBody = JSONObject().apply {
-                put("contents", org.json.JSONArray().apply {
-                    put(JSONObject().apply {
-                        put("parts", org.json.JSONArray().apply {
-                            put(JSONObject().apply { put("text", pesan) })
-                        })
-                    })
-                })
-                put("systemInstruction", JSONObject().apply {
-                    put("parts", org.json.JSONArray().apply {
-                        put(JSONObject().apply { put("text", systemPrompt) })
-                    })
-                })
-            }
-
-            val url = "https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=$key"
-            val request = Request.Builder()
-                .url(url)
-                .post(jsonBody.toString().toRequestBody("application/json".toMediaType()))
-                .build()
-
-            val response = client.newCall(request).execute()
-            val body = response.body?.string() ?: ""
-
-            if (response.isSuccessful) {
-                val json = JSONObject(body)
-                if (json.has("candidates")) {
-                    return@withContext json.getJSONArray("candidates")
-                        .getJSONObject(0).getJSONObject("content")
-                        .getJSONArray("parts").getJSONObject(0).getString("text")
-                } else {
-                    ApiKeyManager.tandaiGagal(this@AiChatActivity, key)
-                    return@withContext null
-                }
-            } else if (response.code == 429 || response.code == 403) {
-                ApiKeyManager.tandaiGagal(this@AiChatActivity, key)
-                return@withContext null
-            }
-            return@withContext null
-        } catch (e: Exception) {
-            return@withContext null
-        }
+    private suspend fun panggilAI(pesan: String): GeminiAi.Hasil = withContext(Dispatchers.IO) {
+        GeminiAi.panggil(this@AiChatActivity, client, pesan, systemPrompt)
     }
 
     private fun getSystemPrompt(menu: String): String {

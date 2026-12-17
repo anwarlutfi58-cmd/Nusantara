@@ -50,14 +50,16 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: node server-perantara-github/ambil-lagu.mjs
 
-      - name: Commit daftar lagu bila berubah
+      - name: Commit daftar lagu dan bundel token AI bila berubah
         run: |
-          if git diff --quiet -- data/daftar-lagu.json; then
-            echo "Daftar lagu tidak berubah."
+          # Bundel token AI hanya bentuk terenkripsinya; nilai token
+          # tidak pernah tampil di log maupun commit.
+          git add data/daftar-lagu.json data/token-ai.json
+          if git diff --cached --quiet; then
+            echo "Daftar lagu dan bundel token AI tidak berubah."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/daftar-lagu.json
-          git commit -m "Daftar lagu diperbarui [skip ci]"
+          git commit -m "Daftar lagu dan token AI bawaan diperbarui [skip ci]"
           git push

@@ -3,7 +3,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  ambilPesanBot, bacaKeadaan, namaAsset, namaAssetDrive, parseUpdate, tambahLagu, URL_DASAR_ASSET,
+  ambilPesanBot, bacaBundelToken, bacaKeadaan, buatBundelToken, namaAsset, namaAssetDrive,
+  parseTokenAi, parseUpdate, tambahLagu, terapkanTokenAi, URL_DASAR_ASSET,
 } from "./ambil-lagu.mjs";
 import { dekripsiBerkas, dekripsiTeks, enkripsiBerkas, enkripsiTeks } from "./enkripsi.mjs";
 
@@ -126,4 +127,69 @@ test("berkas Drive diterbitkan terenkripsi, tautan diganti aset", async () => {
   const berubah2 = await ambilPesanBot(keadaan, "t", fetchTiruan([]), async () => null, unggahDrive);
   assert.equal(berubah2, false);
   assert.equal(keadaan.daftar[0].lagu.length, 1);
+});
+
+const TOKEN_UJI_1 = "token-uji-satu-1234567890abcdef";
+const TOKEN_UJI_2 = "token-uji-dua-1234567890abcdefg";
+const TOKEN_UJI_3 = "token-uji-tiga-1234567890abcde";
+
+test("pesan TOKEN AI terbaca per nomor, format lain ditolak", () => {
+  assert.deepEqual(
+    parseTokenAi({ update_id: 1, message: { text: `TOKEN AI 1 ${TOKEN_UJI_1}` } }),
+    { nomor: 1, token: TOKEN_UJI_1 });
+  assert.equal(parseTokenAi({ update_id: 2, message: { text: `token ai 3 ${TOKEN_UJI_3}` } }).nomor, 3);
+  assert.equal(parseTokenAi({ update_id: 3, message: { text: `TOKEN AI 4 ${TOKEN_UJI_1}` } }), null);
+  assert.equal(parseTokenAi({ update_id: 4, message: { text: "TOKEN AI 1 pendek" } }), null);
+  assert.equal(parseTokenAi({ update_id: 5, message: { text: "halo saja" } }), null);
+  // Pesan token tidak pernah menjadi lagu.
+  assert.equal(parseUpdate({ update_id: 6, message: { text: `TOKEN AI 2 ${TOKEN_UJI_2}` } }), null);
+});
+
+test("bundel token terenkripsi: urutan 1-2-3, tanpa token polos, ganti per nomor", () => {
+  const slot = ["", "", ""];
+  assert.equal(terapkanTokenAi(slot, { nomor: 2, token: TOKEN_UJI_2 }), true);
+  assert.equal(terapkanTokenAi(slot, { nomor: 1, token: TOKEN_UJI_1 }), true);
+  assert.equal(terapkanTokenAi(slot, { nomor: 3, token: TOKEN_UJI_3 }), true);
+  assert.equal(terapkanTokenAi(slot, { nomor: 1, token: TOKEN_UJI_1 }), false);
+  const bundel = buatBundelToken(slot);
+  for (const t of [TOKEN_UJI_1, TOKEN_UJI_2, TOKEN_UJI_3]) {
+    assert.ok(!bundel.includes(t), "token polos tidak boleh ada di bundel");
+  }
+  assert.deepEqual(bacaBundelToken(bundel), [TOKEN_UJI_1, TOKEN_UJI_2, TOKEN_UJI_3]);
+  // Kirim ulang nomor yang sama mengganti hanya slot itu.
+  const pengganti = "token-uji-pengganti-1234567890";
+  assert.equal(terapkanTokenAi(slot, { nomor: 2, token: pengganti }), true);
+  assert.deepEqual(bacaBundelToken(buatBundelToken(slot)), [TOKEN_UJI_1, pengganti, TOKEN_UJI_3]);
+  assert.deepEqual(bacaBundelToken(""), ["", "", ""]);
+  assert.deepEqual(bacaBundelToken("bukan json"), ["", "", ""]);
+});
+
+test("ambil pesan: token AI masuk slot, lagu dan offset tidak rusak, log bersih", async () => {
+  const keadaan = bacaKeadaan("{}");
+  const tokenAi = { slot: ["", "", ""], berubah: false };
+  const updates = [
+    { update_id: 20, message: { text: `TOKEN AI 1 ${TOKEN_UJI_1}` } },
+    { update_id: 21, message: { audio: { file_id: "F7", title: "Lagu Tetap Masuk" } } },
+    { update_id: 22, message: { text: `TOKEN AI 3 ${TOKEN_UJI_3}` } },
+  ];
+  const logAsli = console.log;
+  let log = "";
+  console.log = (...a) => { log += a.join(" ") + "\n"; };
+  try {
+    await ambilPesanBot(keadaan, "t", fetchTiruan(updates),
+      async (fileId) => URL_DASAR_ASSET + namaAsset(fileId, "x.mp3"), null, tokenAi);
+  } finally {
+    console.log = logAsli;
+  }
+  assert.equal(tokenAi.berubah, true);
+  assert.deepEqual(tokenAi.slot, [TOKEN_UJI_1, "", TOKEN_UJI_3]);
+  assert.equal(keadaan.offset, 23);
+  assert.equal(keadaan.daftar.flatMap((a) => a.lagu).length, 1);
+  assert.ok(!log.includes(TOKEN_UJI_1) && !log.includes(TOKEN_UJI_3), "log tidak memuat token");
+  // Jalan kedua: tidak dobel, token tidak berubah lagi.
+  tokenAi.berubah = false;
+  const berubah2 = await ambilPesanBot(keadaan, "t", fetchTiruan(updates),
+    async () => null, null, tokenAi);
+  assert.equal(berubah2, false);
+  assert.equal(tokenAi.berubah, false);
 });

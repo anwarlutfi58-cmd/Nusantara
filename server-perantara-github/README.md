@@ -30,6 +30,33 @@ tidak perlu mengotak-atik situs apa pun.
    belakang layar; unduhan bebasnya tidak bisa diputar di luar
    aplikasi.
 
+## Token AI bawaan (Gemini)
+
+Lutfi mengisi token Gemini bawaan lewat bot Telegram yang sama,
+satu pesan per token, format persis:
+
+- `TOKEN AI 1 <token>`
+- `TOKEN AI 2 <token>`
+- `TOKEN AI 3 <token>`
+
+Workflow yang sama (±5 menit) mengenali pesan itu, menyimpan token
+berurutan 1 sampai 3 ke `data/token-ai.json` terenkripsi
+AES-256-GCM (format `terenkripsi-v1`, kunci rakitan yang sama
+dengan daftar lagu), dan meng-commit-nya dengan `[skip ci]`.
+Mengirim ulang nomor yang sama mengganti token nomor itu. Nilai
+token tidak pernah dicatat ke log. Aplikasi mengambil bundel itu,
+mendekripsinya, dan mencoba token berurutan dalam satu permintaan
+AI (kena kuota/error 429/403/5xx lanjut token berikutnya), jadi
+pemakai langsung bisa memakai AI tanpa mengisi token. Kunci manual
+di Pengaturan API tetap cadangan dan didahulukan bila pemakai
+mengisi sendiri.
+
+**Batas jujur:** ini BUKAN server aman. Aplikasi mendekripsi
+bundelnya sendiri, jadi pembongkar ahli bisa merakit kunci dan
+mengambil token lalu menyalahgunakan kuotanya. Yang dijaga: token
+tidak pernah ada sebagai teks polos di repo publik, APK, log, atau
+antarmuka.
+
 Token manual dan alamat server perantara di pengaturan aplikasi
 tetap ada sebagai cadangan eksplisit. Keduanya tidak dipakai
 bergantian diam-diam dengan pengambil Actions, karena dua pengambil

@@ -37,12 +37,12 @@ class PengaturanApiActivity : AppCompatActivity() {
                 val v = et.text.toString().trim()
                 if (v.isNotEmpty()) list.add(v)
             }
-            if (list.isEmpty()) {
-                Toast.makeText(this, "Isi minimal 1 kunci", Toast.LENGTH_SHORT).show()
-                return@setOnClickListener
-            }
             ApiKeyManager.simpanKeys(this, list)
-            Toast.makeText(this, "Tersimpan: ${list.size} kunci", Toast.LENGTH_SHORT).show()
+            if (list.isEmpty()) {
+                Toast.makeText(this, "Kunci manual dikosongkan, memakai token bawaan", Toast.LENGTH_SHORT).show()
+            } else {
+                Toast.makeText(this, "Tersimpan: ${list.size} kunci manual, didahulukan dari token bawaan", Toast.LENGTH_SHORT).show()
+            }
         }
 
         findViewById<Button>(R.id.btnResetStatus).setOnClickListener {

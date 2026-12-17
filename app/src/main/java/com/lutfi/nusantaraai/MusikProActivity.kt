@@ -133,11 +133,11 @@ class MusikProActivity : AppCompatActivity() {
             try {
                 val hasil = panggilAI(prompt)
                 loading.visibility = View.GONE
-                if (hasil != null) {
-                    tvHasil.text = hasil
+                if (hasil.teks != null) {
+                    tvHasil.text = hasil.teks
                     cardHasil.visibility = View.VISIBLE
                 } else {
-                    Toast.makeText(this@MusikProActivity, "Gagal. Coba lagi.", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this@MusikProActivity, hasil.pesan, Toast.LENGTH_LONG).show()
                 }
             } catch (e: Exception) {
                 loading.visibility = View.GONE
@@ -146,50 +146,9 @@ class MusikProActivity : AppCompatActivity() {
         }
     }
 
-    private suspend fun panggilAI(prompt: String): String? = withContext(Dispatchers.IO) {
-        val key = ApiKeyManager.getNextKey(this@MusikProActivity) ?: return@withContext null
+    private suspend fun panggilAI(prompt: String): GeminiAi.Hasil = withContext(Dispatchers.IO) {
         val systemPrompt = "Anda adalah pakar A&R (Artists and Repertoire), music publicist, dan pemasar musik tingkat dunia. Berikan saran yang profesional, relevan, humanis, dan tidak kaku. Hindari gaya bahasa robotik."
-
-        try {
-            val jsonBody = JSONObject().apply {
-                put("contents", org.json.JSONArray().apply {
-                    put(JSONObject().apply {
-                        put("parts", org.json.JSONArray().apply {
-                            put(JSONObject().apply { put("text", prompt) })
-                        })
-                    })
-                })
-                put("systemInstruction", JSONObject().apply {
-                    put("parts", org.json.JSONArray().apply {
-                        put(JSONObject().apply { put("text", systemPrompt) })
-                    })
-                })
-            }
-
-            val url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=$key"
-            val request = Request.Builder()
-                .url(url)
-                .post(jsonBody.toString().toRequestBody("application/json".toMediaType()))
-                .build()
-
-            val response = client.newCall(request).execute()
-            val body = response.body?.string() ?: ""
-
-            if (response.isSuccessful) {
-                val json = JSONObject(body)
-                if (json.has("candidates")) {
-                    return@withContext json.getJSONArray("candidates")
-                        .getJSONObject(0).getJSONObject("content")
-                        .getJSONArray("parts").getJSONObject(0).getString("text")
-                } else {
-                    ApiKeyManager.tandaiGagal(this@MusikProActivity, key)
-                    return@withContext null
-                }
-            }
-            return@withContext null
-        } catch (e: Exception) {
-            return@withContext null
-        }
+        GeminiAi.panggil(this@MusikProActivity, client, prompt, systemPrompt)
     }
 
     private fun copyResult() {
