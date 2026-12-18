@@ -87,6 +87,8 @@
         <activity android:name=".HadisDetailActivity" />
         <activity android:name=".AudioQuranActivity" />
         <activity android:name=".QuranPlayerActivity" />
+        <activity android:name=".FavoritActivity" />
+        <activity android:name=".TerakhirDidengarActivity" />
 
         <service android:name=".MusicService" android:foregroundServiceType="mediaPlayback" android:exported="false" />
         <service android:name=".AdzanService" android:foregroundServiceType="mediaPlayback" android:exported="false" />

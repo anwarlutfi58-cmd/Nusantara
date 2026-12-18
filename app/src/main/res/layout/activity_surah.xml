@@ -5,9 +5,18 @@
     android:layout_height="match_parent"
     android:background="#0F172A">
 
+    <LinearLayout
+        android:id="@+id/layoutAtasSurah"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:background="#1E293B"
+        app:layout_constraintTop_toTopOf="parent">
+
     <com.google.android.material.appbar.MaterialToolbar
         android:id="@+id/toolbarSurah"
-        android:layout_width="match_parent"
+        android:layout_width="0dp"
+        android:layout_weight="1"
         android:layout_height="?attr/actionBarSize"
         android:background="#1E293B"
         app:title="Surah"
@@ -15,6 +24,15 @@
         app:navigationIcon="@android:drawable/ic_menu_revert"
         app:navigationContentDescription="Kembali"
         app:layout_constraintTop_toTopOf="parent" />
+
+        <Button
+            android:id="@+id/btnFavorit"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_vertical"
+            android:text="Favorit"
+            android:backgroundTint="#334155" />
+    </LinearLayout>
 
     <TextView
         android:id="@+id/tvLoadingSurah"
@@ -33,7 +51,7 @@
         android:layout_height="0dp"
         android:padding="8dp"
         app:layout_constraintBottom_toTopOf="@id/layoutKontrolBawah"
-        app:layout_constraintTop_toBottomOf="@id/toolbarSurah" />
+        app:layout_constraintTop_toBottomOf="@id/layoutAtasSurah" />
 
     <LinearLayout
         android:id="@+id/layoutKontrolBawah"

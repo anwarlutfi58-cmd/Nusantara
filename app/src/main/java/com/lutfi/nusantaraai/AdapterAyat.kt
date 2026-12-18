@@ -12,7 +12,10 @@ class AdapterAyat(
     private val listAyat: List<ModelAyat>,
     private val textSize: Float,
     private val textColor: Int,
-    private val isHighlightEnabled: Boolean = true
+    private val isHighlightEnabled: Boolean = true,
+    // Ketuk ayat mana saja memilih ayat itu, misalnya untuk
+    // difavoritkan dengan tombol Favorit ayat ini.
+    private val onAyatDipilih: (Int) -> Unit = {}
 ) : RecyclerView.Adapter<AdapterAyat.ViewHolder>() {
 
     private var currentHighlightIndex = -1
@@ -44,6 +47,10 @@ class AdapterAyat(
         holder.tvArab.text = ayat.arab
         holder.tvTerjemahan.text = ayat.terjemahan
         holder.tvTafsir.text = "Tafsir: ${ayat.tafsir}"
+        holder.card.setOnClickListener {
+            setHighlight(position)
+            onAyatDipilih(ayat.nomor)
+        }
         holder.tvArab.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, textSize)
         holder.tvArab.setTextColor(textColor)
 

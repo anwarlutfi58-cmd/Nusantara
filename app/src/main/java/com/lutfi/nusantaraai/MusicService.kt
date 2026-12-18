@@ -33,6 +33,28 @@ class MusicService : Service() {
     private var currentTitle: String = "Audio"
     private var jumlahErrorBeruntun = 0
     private var dihentikanPengguna = false
+    private var qoriIdAktif = ""
+    private var posisiMulaiMs = 0
+    private var trekPertama = true
+
+    // Posisi surat penuh dicatat berkala selagi berjalan, bukan
+    // hanya saat berhenti, supaya Terakhir Kali Didengar tidak
+    // hilang bila aplikasi ditutup mendadak.
+    private val penanganPosisi =
+        android.os.Handler(android.os.Looper.getMainLooper())
+    private val pencatatPosisi = object : Runnable {
+        override fun run() {
+            if (daftarQuran && modePemutarQuran == "FULL" && isPlaying) {
+                try {
+                    PenyimpananTerakhir.catatPosisiAudio(
+                        this@MusicService,
+                        mediaPlayer?.currentPosition ?: 0
+                    )
+                } catch (e: Exception) { }
+            }
+            penanganPosisi.postDelayed(this, 5000)
+        }
+    }
     
     private val client = OkHttpClient()
     private val TG_TOKEN get() = TokenTelegram.ambil(this)
@@ -88,6 +110,7 @@ class MusicService : Service() {
         } catch (e: Exception) { ModeUlangi.NORMAL }
         updatePlaybackState(PlaybackStateCompat.STATE_PAUSED)
         createNotificationChannel()
+        penanganPosisi.postDelayed(pencatatPosisi, 5000)
     }
 
     private fun updatePlaybackState(state: Int) {
@@ -153,14 +176,22 @@ class MusicService : Service() {
             val qoriId = intent.getStringExtra("QORI_ID") ?: "Alafasy_128kbps"
             val startIndex = intent.getIntExtra("START_INDEX", 1)
             val startAyat = intent.getIntExtra("START_AYAT", 1)
-            generatePlaylistAndPlay(mode, qoriId, startIndex, startAyat)
+            val startSurat = intent.getIntExtra("START_SURAT", 0)
+            val posisiMs = intent.getIntExtra("START_POSISI_MS", 0)
+            generatePlaylistAndPlay(
+                mode, qoriId, startIndex, startAyat, startSurat, posisiMs
+            )
         }
         return START_NOT_STICKY
     }
 
     private fun generatePlaylistAndPlay(
-        mode: String, qoriId: String, startIndex: Int, startAyat: Int = 1
+        mode: String, qoriId: String, startIndex: Int, startAyat: Int = 1,
+        startSurat: Int = 0, posisiMs: Int = 0
     ) {
+        qoriIdAktif = qoriId
+        posisiMulaiMs = posisiMs
+        trekPertama = true
         // Menu ulangi persis per tempat; pilihan tersimpan yang
         // tidak berlaku di tempat ini (mis. ulangi juz di tempat
         // per ayat, ulangi surat di tempat per juz) kembali
@@ -250,6 +281,25 @@ class MusicService : Service() {
                 )
             }
 
+            // Melanjutkan Terakhir Kali Didengar mode audio:
+            // per juz mulai di surat dan ayat tercatat di dalam
+            // juz itu; per surat dengan qari per ayat mulai di
+            // ayat tercatat. Surat penuh satu berkas dilanjutkan
+            // dengan posisi milidetik saat trek pertama siap.
+            if (mode == "JUZ" && startSurat in 1..114) {
+                val indeks = infos.indexOfFirst {
+                    it.juz == startIndex && it.surat == startSurat &&
+                        it.ayat == startAyat.coerceAtLeast(1)
+                }
+                if (indeks >= 0) calculatedStartIndex = indeks
+            }
+            if (mode == "FULL" && startAyat > 1) {
+                val indeks = infos.indexOfFirst {
+                    it.surat == startIndex && it.ayat == startAyat
+                }
+                if (indeks >= 0) calculatedStartIndex = indeks
+            }
+
             withContext(Dispatchers.Main) {
                 playlistUrls = urls
                 playlistTitles = titles
@@ -263,6 +313,13 @@ class MusicService : Service() {
 
     private fun pauseAudio() {
         if (mediaPlayer?.isPlaying == true) {
+            if (daftarQuran && modePemutarQuran == "FULL") {
+                try {
+                    PenyimpananTerakhir.catatPosisiAudio(
+                        this, mediaPlayer?.currentPosition ?: 0
+                    )
+                } catch (e: Exception) { }
+            }
             mediaPlayer?.pause()
             isPlaying = false
             updateNotification()
@@ -311,6 +368,26 @@ class MusicService : Service() {
         if (playlistUrls.isEmpty() || currentIndex >= playlistUrls.size) return
         val currentUrl = playlistUrls[currentIndex]
         currentTitle = playlistTitles.getOrNull(currentIndex) ?: "Audio"
+
+        // Terakhir Kali Didengar dicatat setiap trek berganti:
+        // mode teks dan mode audio terpisah, jadi sampai ayat
+        // apa surat apa selalu yang paling baru didengar.
+        if (daftarQuran) {
+            val info = playlistInfo.getOrNull(currentIndex)
+            if (info != null && info.surat > 0) {
+                PenyimpananTerakhir.catat(
+                    this,
+                    PosisiTerakhir(
+                        mode = modePemutarQuran,
+                        surat = info.surat,
+                        ayat = info.ayat,
+                        juz = info.juz,
+                        qoriId = qoriIdAktif,
+                        posisiMs = if (trekPertama) posisiMulaiMs else 0
+                    )
+                )
+            }
+        }
         
         isPlaying = false
         updateNotification() 
@@ -368,6 +445,11 @@ class MusicService : Service() {
                     mediaPlayer?.setOnPreparedListener {
                         if (dihentikanPengguna) return@setOnPreparedListener
                         jumlahErrorBeruntun = 0
+                        if (trekPertama && posisiMulaiMs > 0) {
+                            try { it.seekTo(posisiMulaiMs) }
+                            catch (e: Exception) { }
+                        }
+                        trekPertama = false
                         it.start()
                         isPlaying = true
                         updateNotification()
@@ -403,6 +485,12 @@ class MusicService : Service() {
         intent.setPackage(packageName)
         intent.putExtra("TITLE", title)
         intent.putExtra("INDEX", index)
+        val info = playlistInfo.getOrNull(index)
+        if (info != null) {
+            intent.putExtra("SURAH", info.surat)
+            intent.putExtra("AYAT", info.ayat)
+            intent.putExtra("JUZ", info.juz)
+        }
         sendBroadcast(intent)
     }
 
@@ -419,6 +507,7 @@ class MusicService : Service() {
     }
 
     override fun onDestroy() {
+        penanganPosisi.removeCallbacks(pencatatPosisi)
         mediaSession?.release()
         mediaPlayer?.release()
         mediaPlayer = null

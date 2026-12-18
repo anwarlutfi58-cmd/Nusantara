@@ -33,6 +33,8 @@ class MainActivity : AppCompatActivity() {
         val cardMusik = findViewById<MaterialCardView>(R.id.cardMusik)
         val cardJadwal = findViewById<MaterialCardView>(R.id.cardJadwal)
         val cardQuran = findViewById<MaterialCardView>(R.id.cardQuran)
+        val cardFavorit = findViewById<MaterialCardView>(R.id.cardFavorit)
+        val cardTerakhir = findViewById<MaterialCardView>(R.id.cardTerakhir)
         val cardHadis = findViewById<MaterialCardView>(R.id.cardHadis)
         val cardDoa = findViewById<MaterialCardView>(R.id.cardDoa)
         val cardAudio = findViewById<MaterialCardView>(R.id.cardAudio)
@@ -52,6 +54,16 @@ class MainActivity : AppCompatActivity() {
 
         cardQuran.setOnClickListener {
             startActivity(Intent(this, QuranActivity::class.java))
+        }
+
+        // Menu Favorit di Beranda sebelah menu Al-Qur'an, lalu
+        // Terakhir Kali Didengar (perintah Lutfi 18 Des 2026).
+        cardFavorit.setOnClickListener {
+            startActivity(Intent(this, FavoritActivity::class.java))
+        }
+
+        cardTerakhir.setOnClickListener {
+            startActivity(Intent(this, TerakhirDidengarActivity::class.java))
         }
 
         cardHadis.setOnClickListener {

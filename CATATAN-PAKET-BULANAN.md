@@ -54,11 +54,63 @@ katalog PLA Store tidak diubah.
   tidak diubah ronde ini, jadi PencarianQuranTest yang sudah
   ada tetap berlaku apa adanya.
 
+### Favorit dan Terakhir Kali Didengar (perintah Lutfi 18 Des 2026 07.23, 07.25, dan 07.27 WIB)
+
+- Tombol Favorit di sebelah tombol Kembali, bukan menempel
+  di sebelah tombol terjemahan. Diketuk muncul pilihan persis
+  per tempatnya:
+  - Audio teks (di dalam surat): "Favorit surat ini" dan
+    "Favorit ayat". Favorit surat ini menyimpan surat utuh,
+    semua ayatnya langsung tersimpan sebagai favorit surat.
+    Favorit ayat: pengguna mencentang ayat apa saja yang
+    perlu, sesudah dipilih ketuk Simpan, yang tercentang
+    tersimpan semua.
+  - Per juz: "Favorit juz ini" dan "Favorit ayat", karena
+    juz hitungannya juz sama ayat. Centang ayat di dalam juz
+    itu lalu Simpan.
+  - Per surat (full surah / Audio Al-Qur'an): pilihannya
+    hanya "Favorit surat ini", tidak ada pilihan ayat di
+    sana.
+  Ketuk lagi pilihan yang sudah favorit membatalkannya,
+  label menyebut keadaannya, tidak pernah dobel. Label
+  TalkBack jelas dibaca sekali, keadaan tercentang
+  diumumkan dialognya.
+- Di Beranda ada menu Favorit di sebelah menu Al-Qur'an.
+  Di dalamnya pilihan berdasarkan tempat: Favorit Ayat,
+  Favorit Surat, Favorit Juz. Ketuk item langsung membuka
+  dan memutar dari tempat itu.
+- Menu Terakhir Kali Didengar di Beranda: menunjukkan
+  sampai ayat apa, surat apa, bisa diputar langsung dari
+  sana. Dua mode terpisah di dalam menu itu: mode teks
+  (surat dan ayat terakhir) dan mode audio (surat/juz
+  terakhir beserta posisinya). Posisi dicatat pemutar
+  setiap trek berganti dan berkala selagi surat penuh
+  berjalan, bukan hanya saat berhenti, supaya tidak hilang
+  bila aplikasi ditutup mendadak. Ketuk barisnya langsung
+  melanjutkan dari posisi tercatat.
+- Favorit dan terakhir didengar tersimpan permanen di
+  penyimpanan aplikasi: memperbarui aplikasi tidak
+  menghapusnya, menghapus aplikasi (uninstall)
+  menghapusnya.
+- Menu ulangi per tempat yang sudah benar tidak diubah.
+- Bukti: uji otomatis FavoritTerakhirTest di repo (pilihan
+  favorit persis tiap tempat, centang beberapa ayat lalu
+  Simpan tersimpan semua di surat dan di juz, favorit surat
+  menyimpan surat utuh, batal favorit, tidak dobel, menu
+  Favorit di Beranda sebelah Al-Qur'an urutan elemennya,
+  tombol Favorit di sebelah Kembali urutan elemennya,
+  terakhir didengar teks dan audio tercatat terpisah dan
+  labelnya menyebut sampai mana), dijalankan CI pada paket
+  bulanan; logika yang sama dibuktikan lokal dengan
+  mengompilasi dan menjalankan logika favorit/terakhir atas
+  data surat dan batas juz aplikasi (16 pemeriksaan lulus).
+
 ## Saat paket diterbitkan
 
 1. Naikkan versi satu kali untuk seluruh isi paket.
 2. Jalankan build GitHub Actions sampai hijau, termasuk uji
-   PencarianQuranTest, PencarianLetakRenderTest, dan daftar
+   PencarianQuranTest, PencarianLetakRenderTest,
+   FavoritTerakhirTest, dan daftar
    periksa keamanan MASVS.
 3. Terbitkan Release dan perbarui katalog PLA Store kedua
    berkas, catatan rilis hanya perubahan paket ini.

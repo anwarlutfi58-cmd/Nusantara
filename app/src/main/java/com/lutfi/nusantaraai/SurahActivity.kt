@@ -30,6 +30,7 @@ class SurahActivity : AppCompatActivity() {
     private var isPlaying = false
     private var listAyatGlobal: List<ModelAyat> = emptyList()
     private var mode = "TEKS"
+    private var ayatAktif = 1
     private var qoriId = ""
     private var ayatMulai = 1
     private var textSize = 24f
@@ -44,6 +45,7 @@ class SurahActivity : AppCompatActivity() {
                     if (parts.isNotEmpty()) {
                         val namaSuratBaru = parts[0]
                         val ayatNumber = parts.getOrNull(1)?.toIntOrNull() ?: 1
+                        ayatAktif = ayatNumber
                         if (namaSuratBaru != currentNamaSurah) {
                             currentNamaSurah = namaSuratBaru
                             nomorSurahAktif = DataQuran.ambilDataSurah().find { it.nama == namaSuratBaru }?.nomor ?: 1
@@ -75,6 +77,7 @@ class SurahActivity : AppCompatActivity() {
         qoriId = intent.getStringExtra("QORI_ID") ?: "Alafasy_128kbps"
         // Hasil pencarian per ayat: langsung bunyi di ayat itu.
         ayatMulai = intent.getIntExtra("START_AYAT", 1).coerceAtLeast(1)
+        ayatAktif = ayatMulai
 
         toolbar = findViewById(R.id.toolbarSurah)
         toolbar.title = currentNamaSurah
@@ -98,6 +101,7 @@ class SurahActivity : AppCompatActivity() {
         muatAyatDariAssets(nomorSurahAktif, tvLoading)
         setupTombolKontrol()
         setupMenuUlangi()
+        setupFavorit()
     }
 
     private fun muatAyatDariAssets(nomorSurah: Int, tvLoading: TextView) {
@@ -125,7 +129,12 @@ class SurahActivity : AppCompatActivity() {
 
                 tvLoading.visibility = View.GONE
                 if (listAyatGlobal.isNotEmpty()) {
-                    adapterAyat = AdapterAyat(listAyatGlobal, textSize, textColor, isHighlightEnabled = (mode == "TEKS"))
+                    adapterAyat = AdapterAyat(
+                        listAyatGlobal, textSize, textColor,
+                        isHighlightEnabled = (mode == "TEKS")
+                    ) { ayat ->
+                        ayatAktif = ayat
+                    }
                     rvAyat.adapter = adapterAyat
                     
                     val intent = Intent(this@SurahActivity, MusicService::class.java).apply {
@@ -171,7 +180,12 @@ class SurahActivity : AppCompatActivity() {
                 } catch (e: Exception) { e.printStackTrace() }
                 hasil
             }
-            adapterAyat = AdapterAyat(listAyatGlobal, textSize, textColor, isHighlightEnabled = (mode == "TEKS"))
+            adapterAyat = AdapterAyat(
+                listAyatGlobal, textSize, textColor,
+                isHighlightEnabled = (mode == "TEKS")
+            ) { ayat ->
+                ayatAktif = ayat
+            }
             rvAyat.adapter = adapterAyat
             toolbar.title = currentNamaSurah
             if (mode == "TEKS" && targetAyat > 0) {
@@ -247,6 +261,7 @@ class SurahActivity : AppCompatActivity() {
         btnNextSurah.setOnClickListener {
             if (nomorSurahAktif < 114) {
                 nomorSurahAktif++
+                ayatAktif = 1
                 currentNamaSurah = DataQuran.ambilDataSurah().find { it.nomor == nomorSurahAktif }?.nama ?: ""
                 muatAyatKeUI(nomorSurahAktif, 1)
             }
@@ -254,10 +269,90 @@ class SurahActivity : AppCompatActivity() {
         btnPrevSurah.setOnClickListener {
             if (nomorSurahAktif > 1) {
                 nomorSurahAktif--
+                ayatAktif = 1
                 currentNamaSurah = DataQuran.ambilDataSurah().find { it.nomor == nomorSurahAktif }?.nama ?: ""
                 muatAyatKeUI(nomorSurahAktif, 1)
             }
         }
+    }
+
+    /**
+     * Tombol Favorit di sebelah tombol Kembali, bukan menempel
+     * di sebelah tombol terjemahan (rincian Lutfi 18 Des 2026
+     * 07.25 WIB). Diketuk muncul pilihan "Favorit surat ini"
+     * dan "Favorit ayat". Favorit surat ini menyimpan surat
+     * utuh, semua ayatnya. Favorit ayat: pengguna mencentang
+     * ayat apa saja yang perlu, sesudah dipilih ketuk Simpan,
+     * yang tercentang tersimpan semua. Mode per surat hanya
+     * pilihan Favorit surat ini. Label dibaca TalkBack sekali,
+     * keadaan tercentang diumumkan dialognya.
+     */
+    private fun setupFavorit() {
+        val btnFavorit = findViewById<Button>(R.id.btnFavorit)
+        btnFavorit.setOnClickListener {
+            val pilihan = LogikaFavorit.pilihanFavorit(mode)
+            val labelPilihan = pilihan.map { label ->
+                if (label == "Favorit surat ini" &&
+                    PenyimpananFavorit.suratFavorit(this, nomorSurahAktif)
+                ) "$label, sudah favorit, ketuk untuk menghapus"
+                else label
+            }.toTypedArray()
+            AlertDialog.Builder(this)
+                .setTitle("Favorit")
+                .setItems(labelPilihan) { _, posisi ->
+                    when (pilihan[posisi]) {
+                        "Favorit surat ini" -> alihkanFavoritSurat(btnFavorit)
+                        else -> tampilPilihanAyat(btnFavorit)
+                    }
+                }
+                .show()
+        }
+    }
+
+    private fun alihkanFavoritSurat(btnFavorit: Button) {
+        val sekarang = PenyimpananFavorit.alihkanSurat(
+            this, nomorSurahAktif
+        )
+        btnFavorit.announceForAccessibility(
+            if (sekarang)
+                "Surat ${LogikaFavorit.namaSurat(nomorSurahAktif)} tersimpan sebagai favorit"
+            else
+                "Surat ${LogikaFavorit.namaSurat(nomorSurahAktif)} dihapus dari favorit"
+        )
+    }
+
+    private fun tampilPilihanAyat(btnFavorit: Button) {
+        val jumlahAyat = DataQuran.ambilDataSurah()
+            .firstOrNull { it.nomor == nomorSurahAktif }?.jumlahAyat ?: 0
+        if (jumlahAyat == 0) return
+        val nama = LogikaFavorit.namaSurat(nomorSurahAktif)
+        val labelAyat = (1..jumlahAyat)
+            .map { "$nama ayat $it" }.toTypedArray()
+        val tercentang = BooleanArray(jumlahAyat) { i ->
+            PenyimpananFavorit.ayatFavorit(this, nomorSurahAktif, i + 1)
+        }
+        AlertDialog.Builder(this)
+            .setTitle("Favorit ayat, centang ayat yang perlu")
+            .setMultiChoiceItems(labelAyat, tercentang) { _, posisi, dipilih ->
+                tercentang[posisi] = dipilih
+            }
+            .setPositiveButton("Simpan") { _, _ ->
+                val terpilih = tercentang.indices
+                    .filter { tercentang[it] }
+                    .map { it + 1 }
+                    .toSet()
+                PenyimpananFavorit.simpanPilihanAyatSurat(
+                    this, nomorSurahAktif, terpilih
+                )
+                btnFavorit.announceForAccessibility(
+                    if (terpilih.isEmpty())
+                        "Tidak ada ayat $nama yang difavoritkan"
+                    else
+                        "${terpilih.size} ayat $nama tersimpan sebagai favorit"
+                )
+            }
+            .setNegativeButton("Batal", null)
+            .show()
     }
 
     override fun onStart() {
