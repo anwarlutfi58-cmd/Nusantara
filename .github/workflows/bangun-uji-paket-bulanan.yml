@@ -1,0 +1,176 @@
+name: Bangun APK Uji Paket Bulanan
+
+# Workflow uji coba saja: hanya dijalankan manual, hasilnya prerelease
+# bertanda uji untuk diunduh Lutfi sendiri. Bukan rilis pengguna,
+# tidak mengubah katalog PLA Store, versi tetap seperti di kode.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  bangun:
+    name: Kompilasi APK Uji
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # hanya untuk menerbitkan prerelease uji
+    steps:
+      - name: Ambil kode sumber
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Daftar periksa keamanan MASVS (syarat rilis)
+        run: |
+          set -e
+          gagal=0
+          # 1. Pemindaian pola rahasia: token/kunci tidak boleh tertanam di repo.
+          for pola in '[0-9]{8,10}:AA[A-Za-z0-9_-]{30,}' 'gh[pousr]_[A-Za-z0-9]{30,}' 'github_pat_[A-Za-z0-9_]{20,}' 'AIza[A-Za-z0-9_-]{30,}' 'AKIA[0-9A-Z]{16}' 'BEGIN [A-Z ]*PRIVATE KEY'; do
+            if grep -rIlE --exclude-dir=.git -e "$pola" . | grep -q .; then
+              echo "::error::Pola rahasia ditemukan di repo (pola: $pola). Rilis dihentikan."
+              grep -rIlE --exclude-dir=.git -e "$pola" . || true
+              gagal=1
+            fi
+          done
+          # 2. Kunci tanda tangan tidak boleh ter-commit; .gitignore wajib menutupnya.
+          if git ls-files | grep -qE '(^|/)\.tanda-tangan/|\.(keystore|jks|p12)$|(^|/)sandi\.properties$|(^|/)\.env|(^|/)\.dev\.vars'; then
+            echo "::error::Berkas rahasia ter-commit. Rilis dihentikan."; gagal=1
+          fi
+          for tutup in '.tanda-tangan/' 'kunci.p12' 'sandi.properties' '.env' '.dev.vars'; do
+            grep -qxF "$tutup" .gitignore || { echo "::error::.gitignore tidak menutup $tutup"; gagal=1; }
+          done
+          # 3. Manifest: backup mati, cleartext mati, aturan terpasang.
+          M=app/src/main/AndroidManifest.xml
+          grep -q 'android:allowBackup="false"' "$M" || { echo "::error::allowBackup harus false"; gagal=1; }
+          grep -q 'android:usesCleartextTraffic="false"' "$M" || { echo "::error::usesCleartextTraffic harus false"; gagal=1; }
+          grep -q 'android:fullBackupContent="@xml/backup_rules"' "$M" || { echo "::error::backup_rules belum terpasang"; gagal=1; }
+          grep -q 'android:dataExtractionRules="@xml/data_extraction_rules"' "$M" || { echo "::error::data_extraction_rules belum terpasang"; gagal=1; }
+          grep -q 'android:networkSecurityConfig="@xml/network_security_config"' "$M" || { echo "::error::network_security_config belum terpasang"; gagal=1; }
+          grep -q 'cleartextTrafficPermitted="false"' app/src/main/res/xml/network_security_config.xml || { echo "::error::cleartext belum dilarang di network config"; gagal=1; }
+          # 4. Izin minimal: izin tak terpakai dilarang kembali.
+          for izin in BLUETOOTH_CONNECT READ_MEDIA_AUDIO READ_EXTERNAL_STORAGE REQUEST_IGNORE_BATTERY_OPTIMIZATIONS; do
+            if grep -q "android.permission.$izin" "$M"; then echo "::error::Izin tak terpakai $izin ada lagi di manifest"; gagal=1; fi
+          done
+          # 5. Komponen exported hanya tiga yang beralasan.
+          JUMLAH=$(grep -c 'android:exported="true"' "$M" || true)
+          if [ "$JUMLAH" != "3" ]; then echo "::error::Komponen exported=true berjumlah $JUMLAH, harus tepat 3 (launcher, terima audio, boot)"; gagal=1; fi
+          for nama in SplashActivity TerimaAudioActivity BootReceiver; do
+            grep -A1 "android:name=\".$nama\"" "$M" | grep -q 'android:exported="true"' || { echo "::error::$nama harus exported=true"; gagal=1; }
+          done
+          # 6. Workflow terkunci: action disematkan SHA penuh, tanpa trigger fork berbahaya.
+          if grep -rhE '^[[:space:]-]*uses:[[:space:]]*[^[:space:]]+@' .github/workflows/ | grep -vE '@[0-9a-f]{40}([[:space:]]|$)'; then
+            echo "::error::Ada action yang tidak disematkan ke SHA commit penuh"; gagal=1
+          fi
+          if grep -rqE '^[[:space:]]*(pull_request_target|workflow_run):' .github/workflows/; then
+            echo "::error::Trigger pull_request_target/workflow_run dilarang"; gagal=1
+          fi
+          if [ "$gagal" != "0" ]; then echo "Daftar periksa MASVS GAGAL. APK tidak dibangun/diterbitkan."; exit 1; fi
+          echo "Daftar periksa MASVS lulus: rahasia bersih, backup mati, cleartext mati, izin minimal, exported terkendali."
+
+      - name: Periksa secret tanda tangan (gagal keras bila kosong)
+        env:
+          PLA_KEYSTORE_BASE64: ${{ secrets.PLA_KEYSTORE_BASE64 }}
+          PLA_KEYSTORE_PASSWORD: ${{ secrets.PLA_KEYSTORE_PASSWORD }}
+          PLA_KEY_ALIAS: ${{ secrets.PLA_KEY_ALIAS }}
+          PLA_KEY_PASSWORD: ${{ secrets.PLA_KEY_PASSWORD }}
+        run: |
+          for v in PLA_KEYSTORE_BASE64 PLA_KEYSTORE_PASSWORD PLA_KEY_ALIAS PLA_KEY_PASSWORD; do
+            if [ -z "${!v}" ]; then echo "::error::Secret $v kosong. Build dihentikan, tidak memakai kunci debug."; exit 1; fi
+          done
+          echo "$PLA_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/pla-kunci.p12"
+          test -s "$RUNNER_TEMP/pla-kunci.p12"
+
+      - name: Pasang Java 17
+        uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Siapkan Android SDK
+        uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4
+        with:
+          packages: ''
+
+      - name: Pasang platform Android
+        run: |
+          sdkmanager --install "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+          yes | sdkmanager --licenses >/dev/null || true
+
+      - name: Siapkan Gradle
+        uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
+        with:
+          gradle-version: '8.2'
+
+      - name: Uji pipeline bot dan bundel token AI (Node, tiruan)
+        run: node --test server-perantara-github/ambil-lagu.test.mjs
+
+      - name: Uji unit (parser Telegram dan data qari)
+        run: |
+          gradle testDebugUnitTest --no-daemon || {
+            echo "=== Rincian uji yang gagal ==="
+            grep -h -B2 -A8 '<failure' app/build/test-results/testDebugUnitTest/*.xml || true
+            exit 1
+          }
+
+      - name: Kompilasi APK Uji rilis
+        env:
+          PLA_KEYSTORE_FILE: ${{ runner.temp }}/pla-kunci.p12
+          PLA_KEYSTORE_PASSWORD: ${{ secrets.PLA_KEYSTORE_PASSWORD }}
+          PLA_KEY_ALIAS: ${{ secrets.PLA_KEY_ALIAS }}
+          PLA_KEY_PASSWORD: ${{ secrets.PLA_KEY_PASSWORD }}
+        run: gradle assembleRelease --no-daemon -x lint -x test
+
+      - name: Verifikasi sidik jari sertifikat APK
+        run: |
+          APK=$(find app/build/outputs/apk/release -name "*.apk" | head -n 1)
+          test -n "$APK" || { echo "APK rilis tidak ditemukan"; exit 1; }
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
+          "$BT/apksigner" verify --print-certs "$APK" | tee "$RUNNER_TEMP/certs.txt"
+          grep -qi "3cf4fff173af5e17d9f318f3b871e056227ba1caba543fef25e7a351e113c28f" "$RUNNER_TEMP/certs.txt" || {
+            echo "::error::Sidik jari sertifikat BUKAN kunci PLA bersama. APK tidak diterbitkan."; exit 1; }
+          VER=$(grep -oE 'versionName = "[^"]+"' app/build.gradle.kts | head -n 1 | cut -d'"' -f2)
+          echo "VERSI=$VER" >> "$GITHUB_ENV"
+          cp "$APK" "Nusantara-AI-paket-bulanan-uji.apk"
+          ls -lh "Nusantara-AI-paket-bulanan-uji.apk"
+
+      - name: Pindai token polos di APK (syarat rilis)
+        run: |
+          APK="Nusantara-AI-paket-bulanan-uji.apk"
+          if unzip -p "$APK" | grep -aqE 'AIza[A-Za-z0-9_-]{30,}'; then
+            echo "::error::Pola token Gemini polos ditemukan di APK. Rilis dihentikan."
+            exit 1
+          fi
+          echo "APK bersih dari pola token Gemini polos."
+
+      - name: Simpan artefak APK
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: Nusantara-AI-paket-bulanan-uji
+          path: Nusantara-AI-paket-bulanan-uji.apk
+          retention-days: 30
+
+      - name: Terbitkan prerelease uji (bukan rilis pengguna)
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
+        with:
+          tag_name: uji-paket-bulanan-2026-12-18
+          name: APK Uji Paket Bulanan Nusantara AI (18 Desember 2026)
+          prerelease: true
+          generate_release_notes: false
+          body: |
+            Ini APK UJI paket bulanan Nusantara AI untuk dicoba Lutfi
+            sebelum terbit resmi di PLA Store sekitar 17 Januari 2027.
+            Belum terbit untuk pengguna; katalog PLA Store tetap
+            menawarkan v1.0.43.
+
+            Isi yang bisa dicoba: pencarian per mode sebelum tombol
+            qari (per ayat cari ayat kursi atau 001, per surat cari
+            01, per juz cari 1 atau 2, ketuk hasil langsung putar),
+            tombol Favorit di sebelah Kembali dengan pilihan per
+            tempat dan centang ayat lalu Simpan, menu Favorit di
+            Beranda sebelah Al-Qur'an, dan Terakhir Kali Didengar
+            mode teks dan audio.
+
+            Pasang menimpa langsung di atas Nusantara AI yang ada,
+            data tetap. Ditandatangani kunci PLA yang sama.
+          files: Nusantara-AI-paket-bulanan-uji.apk
