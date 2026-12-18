@@ -25,10 +25,26 @@
         android:background="#1E293B"
         app:layout_constraintTop_toBottomOf="@id/toolbarQuran">
 
+        <!-- Pencarian paling atas, sebelum tombol qari, di tiap
+             mode (per ayat, per surat, per juz). Petunjuknya
+             berganti mengikuti mode yang dipilih. -->
+        <EditText
+            android:id="@+id/etCariQuran"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:hint="Cari ayat, contoh ayat kursi atau 001"
+            android:contentDescription="Cari ayat, contoh ayat kursi atau 001"
+            android:importantForAutofill="no"
+            android:inputType="text"
+            android:singleLine="true"
+            android:textColor="#F8FAFC"
+            android:textColorHint="#94A3B8" />
+
         <Spinner
             android:id="@+id/spinnerQoriQuran"
             android:layout_width="match_parent"
             android:layout_height="48dp"
+            android:layout_marginTop="4dp"
             android:backgroundTint="#38BDF8" />
 
         <Spinner
@@ -37,19 +53,6 @@
             android:layout_height="48dp"
             android:layout_marginTop="4dp"
             android:backgroundTint="#38BDF8" />
-
-        <EditText
-            android:id="@+id/etCariQuran"
-            android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:layout_marginTop="4dp"
-            android:hint="Cari ayat, contoh ayat kursi atau 001"
-            android:contentDescription="Cari ayat, contoh ayat kursi atau 001"
-            android:importantForAutofill="no"
-            android:inputType="text"
-            android:singleLine="true"
-            android:textColor="#F8FAFC"
-            android:textColorHint="#94A3B8" />
     </LinearLayout>
 
     <androidx.recyclerview.widget.RecyclerView

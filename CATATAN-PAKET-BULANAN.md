@@ -36,12 +36,30 @@ katalog PLA Store tidak diubah.
   angka 01/001/1/2, isolasi isi tiap mode, tidak ditemukan),
   dijalankan CI pada paket bulanan; logika yang sama dibuktikan
   lokal atas data surat dan batas juz aplikasi.
+- Letak pencarian (keputusan Lutfi 18 Des 2026 07.20 WIB):
+  kolom pencarian paling atas, SEBELUM tombol qari, di tiap
+  mode — per ayat, per surat, dan per juz di menu Al-Qur'an
+  (petunjuk pencarian berganti mengikuti mode), dan per surat
+  di menu Audio Al-Qur'an. Sesudah pencarian barulah qari,
+  lalu pilihan mode. Pencarian tiap mode tetap sendiri-sendiri
+  menerima nama dan angka sesuai modenya, ketuk hasil langsung
+  bunyi, menu ulangi per tempat tidak berubah.
+- Bukti letak: uji render PencarianLetakRenderTest di repo
+  membuktikan urutan elemen pencarian sebelum qari di kedua
+  layar (urutan anak tampilan adalah urutan baca TalkBack),
+  dan di Audio Al-Qur'an pencarian menempel di bawah toolbar,
+  qari di bawah pencarian, daftar surat di bawah qari.
+  Dijalankan CI pada paket bulanan; susunan layout yang sama
+  dibuktikan lokal dari berkas layout-nya. Logika pencarian
+  tidak diubah ronde ini, jadi PencarianQuranTest yang sudah
+  ada tetap berlaku apa adanya.
 
 ## Saat paket diterbitkan
 
 1. Naikkan versi satu kali untuk seluruh isi paket.
 2. Jalankan build GitHub Actions sampai hijau, termasuk uji
-   PencarianQuranTest dan daftar periksa keamanan MASVS.
+   PencarianQuranTest, PencarianLetakRenderTest, dan daftar
+   periksa keamanan MASVS.
 3. Terbitkan Release dan perbarui katalog PLA Store kedua
    berkas, catatan rilis hanya perubahan paket ini.
 4. Kosongkan daftar terkumpul di berkas ini untuk bulan

@@ -16,19 +16,13 @@
         app:navigationContentDescription="Kembali"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <Spinner
-        android:id="@+id/spinnerQori"
-        android:layout_width="match_parent"
-        android:layout_height="48dp"
-        android:layout_margin="16dp"
-        android:backgroundTint="#38BDF8"
-        app:layout_constraintTop_toBottomOf="@id/toolbarAudio" />
-
+    <!-- Pencarian paling atas, sebelum tombol qari. -->
     <EditText
         android:id="@+id/etCariAudioQuran"
         android:layout_width="match_parent"
         android:layout_height="48dp"
         android:layout_marginStart="16dp"
+        android:layout_marginTop="16dp"
         android:layout_marginEnd="16dp"
         android:hint="Cari surat, contoh Yasin atau 01"
         android:contentDescription="Cari surat, contoh Yasin atau 01"
@@ -37,7 +31,17 @@
         android:singleLine="true"
         android:textColor="#F8FAFC"
         android:textColorHint="#94A3B8"
-        app:layout_constraintTop_toBottomOf="@id/spinnerQori" />
+        app:layout_constraintTop_toBottomOf="@id/toolbarAudio" />
+
+    <Spinner
+        android:id="@+id/spinnerQori"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_marginStart="16dp"
+        android:layout_marginTop="4dp"
+        android:layout_marginEnd="16dp"
+        android:backgroundTint="#38BDF8"
+        app:layout_constraintTop_toBottomOf="@id/etCariAudioQuran" />
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvAudioSurah"
@@ -45,6 +49,6 @@
         android:layout_height="0dp"
         android:padding="8dp"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/etCariAudioQuran" />
+        app:layout_constraintTop_toBottomOf="@id/spinnerQori" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>
