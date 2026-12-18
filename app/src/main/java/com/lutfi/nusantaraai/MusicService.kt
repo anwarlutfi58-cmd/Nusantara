@@ -152,12 +152,15 @@ class MusicService : Service() {
         if (mode != null) {
             val qoriId = intent.getStringExtra("QORI_ID") ?: "Alafasy_128kbps"
             val startIndex = intent.getIntExtra("START_INDEX", 1)
-            generatePlaylistAndPlay(mode, qoriId, startIndex)
+            val startAyat = intent.getIntExtra("START_AYAT", 1)
+            generatePlaylistAndPlay(mode, qoriId, startIndex, startAyat)
         }
         return START_NOT_STICKY
     }
 
-    private fun generatePlaylistAndPlay(mode: String, qoriId: String, startIndex: Int) {
+    private fun generatePlaylistAndPlay(
+        mode: String, qoriId: String, startIndex: Int, startAyat: Int = 1
+    ) {
         // Menu ulangi persis per tempat; pilihan tersimpan yang
         // tidak berlaku di tempat ini (mis. ulangi juz di tempat
         // per ayat, ulangi surat di tempat per juz) kembali
@@ -237,6 +240,14 @@ class MusicService : Service() {
                         }
                     }
                 }
+            }
+
+            // Ketuk hasil pencarian per ayat langsung bunyi di
+            // ayat itu: geser indeks awal daftar per ayat.
+            if (mode == "TEKS" && startIndex in 1..114) {
+                calculatedStartIndex = PencarianQuran.indeksMulaiAyat(
+                    startIndex, startAyat, listSurah
+                )
             }
 
             withContext(Dispatchers.Main) {

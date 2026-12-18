@@ -24,12 +24,27 @@
         android:backgroundTint="#38BDF8"
         app:layout_constraintTop_toBottomOf="@id/toolbarAudio" />
 
+    <EditText
+        android:id="@+id/etCariAudioQuran"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp"
+        android:hint="Cari surat, contoh Yasin atau 01"
+        android:contentDescription="Cari surat, contoh Yasin atau 01"
+        android:importantForAutofill="no"
+        android:inputType="text"
+        android:singleLine="true"
+        android:textColor="#F8FAFC"
+        android:textColorHint="#94A3B8"
+        app:layout_constraintTop_toBottomOf="@id/spinnerQori" />
+
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvAudioSurah"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:padding="8dp"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/spinnerQori" />
+        app:layout_constraintTop_toBottomOf="@id/etCariAudioQuran" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

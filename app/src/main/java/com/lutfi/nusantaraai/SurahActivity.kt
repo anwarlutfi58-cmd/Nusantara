@@ -31,6 +31,7 @@ class SurahActivity : AppCompatActivity() {
     private var listAyatGlobal: List<ModelAyat> = emptyList()
     private var mode = "TEKS"
     private var qoriId = ""
+    private var ayatMulai = 1
     private var textSize = 24f
     private var textColor = Color.WHITE
 
@@ -72,6 +73,8 @@ class SurahActivity : AppCompatActivity() {
         currentNamaSurah = intent.getStringExtra("NAMA_SURAH") ?: "Surah"
         mode = intent.getStringExtra("MODE") ?: "TEKS"
         qoriId = intent.getStringExtra("QORI_ID") ?: "Alafasy_128kbps"
+        // Hasil pencarian per ayat: langsung bunyi di ayat itu.
+        ayatMulai = intent.getIntExtra("START_AYAT", 1).coerceAtLeast(1)
 
         toolbar = findViewById(R.id.toolbarSurah)
         toolbar.title = currentNamaSurah
@@ -129,6 +132,13 @@ class SurahActivity : AppCompatActivity() {
                         putExtra("MODE", mode)
                         putExtra("QORI_ID", qoriId)
                         putExtra("START_INDEX", nomorSurah)
+                        putExtra("START_AYAT", ayatMulai)
+                    }
+                    if (mode == "TEKS" && ayatMulai > 1 &&
+                        ayatMulai <= listAyatGlobal.size
+                    ) {
+                        adapterAyat.setHighlight(ayatMulai - 1)
+                        rvAyat.scrollToPosition(ayatMulai - 1)
                     }
                     startService(intent)
                     isPlaying = true
