@@ -131,12 +131,12 @@ jobs:
             echo "::error::Sidik jari sertifikat BUKAN kunci PLA bersama. APK tidak diterbitkan."; exit 1; }
           VER=$(grep -oE 'versionName = "[^"]+"' app/build.gradle.kts | head -n 1 | cut -d'"' -f2)
           echo "VERSI=$VER" >> "$GITHUB_ENV"
-          cp "$APK" "Nusantara-AI-paket-bulanan-uji.apk"
-          ls -lh "Nusantara-AI-paket-bulanan-uji.apk"
+          cp "$APK" "Nusantara-AI-uji-notifikasi-puasa.apk"
+          ls -lh "Nusantara-AI-uji-notifikasi-puasa.apk"
 
       - name: Pindai token polos di APK (syarat rilis)
         run: |
-          APK="Nusantara-AI-paket-bulanan-uji.apk"
+          APK="Nusantara-AI-uji-notifikasi-puasa.apk"
           if unzip -p "$APK" | grep -aqE 'AIza[A-Za-z0-9_-]{30,}'; then
             echo "::error::Pola token Gemini polos ditemukan di APK. Rilis dihentikan."
             exit 1
@@ -146,31 +146,33 @@ jobs:
       - name: Simpan artefak APK
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: Nusantara-AI-paket-bulanan-uji
-          path: Nusantara-AI-paket-bulanan-uji.apk
+          name: Nusantara-AI-uji-notifikasi-puasa
+          path: Nusantara-AI-uji-notifikasi-puasa.apk
           retention-days: 30
 
       - name: Terbitkan prerelease uji (bukan rilis pengguna)
         uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
         with:
-          tag_name: uji-paket-bulanan-2026-12-18
-          name: APK Uji Paket Bulanan Nusantara AI (18 Desember 2026)
+          tag_name: uji-notifikasi-puasa-2026-12-22
+          name: APK Uji Notifikasi Puasa Nusantara AI (22 Desember 2026)
           prerelease: true
           generate_release_notes: false
           body: |
-            Ini APK UJI paket bulanan Nusantara AI untuk dicoba Lutfi
-            sebelum terbit resmi di PLA Store sekitar 17 Januari 2027.
-            Belum terbit untuk pengguna; katalog PLA Store tetap
-            menawarkan v1.0.43.
+            Ini APK UJI Nusantara AI untuk dicoba Bos sebelum terbit
+            resmi di PLA Store 1 Januari 2027. Belum terbit untuk
+            pengguna; katalog PLA Store tetap menawarkan v1.0.43.
 
-            Isi yang bisa dicoba: pencarian per mode sebelum tombol
-            qari (per ayat cari ayat kursi atau 001, per surat cari
-            01, per juz cari 1 atau 2, ketuk hasil langsung putar),
-            tombol Favorit di sebelah Kembali dengan pilihan per
-            tempat dan centang ayat lalu Simpan, menu Favorit di
-            Beranda sebelah Al-Qur'an, dan Terakhir Kali Didengar
-            mode teks dan audio.
+            Perbaikan yang bisa dicoba: notifikasi puasa tiap puasa
+            hanya di masanya (puasa Rajab 1-10 berhenti sesudahnya;
+            hari ini 13 Rajab yang benar Ayyamul Bidh, bukan puasa
+            Rajab), pilihan Muhammadiyah (KHGT) atau NU (rukyat dan
+            isbat pemerintah) untuk Ramadan mengikuti pilihan
+            pengguna otomatis, dan jadwal sholat sunnah (Tahajud
+            sepertiga malam terakhir, Witir sesudah Tahajud, Idul
+            Fitri dan Idul Adha pagi hari raya). Paket ini juga
+            berisi pencarian per mode, Favorit, dan Terakhir Kali
+            Didengar.
 
             Pasang menimpa langsung di atas Nusantara AI yang ada,
             data tetap. Ditandatangani kunci PLA yang sama.
-          files: Nusantara-AI-paket-bulanan-uji.apk
+          files: Nusantara-AI-uji-notifikasi-puasa.apk
