@@ -26,7 +26,11 @@ class PengingatSalatActivity : AppCompatActivity() {
     private lateinit var spinnerPengingat: Spinner
     private lateinit var layoutPengingat: View
 
-    private val listWaktuWajib = listOf("Subuh", "Dzuhur", "Ashar", "Maghrib", "Isya", "Idul Fitri", "Idul Adha")
+    private val listWaktuWajib = listOf("Subuh", "Dzuhur", "Ashar", "Maghrib", "Isya")
+    // Nama persis tombol menu ibadah; sebelumnya tertulis
+    // "Idul Fitri"/"Idul Adha" sehingga tidak pernah cocok dan
+    // pengingat salat Id tidak pernah terjadwal.
+    private val listSalatId = listOf("Salat Idul Fitri", "Salat Idul Adha")
     private val listPengingat = arrayOf("Nonaktif", "5 Menit", "10 Menit", "15 Menit", "20 Menit", "30 Menit")
     private val listMenit = intArrayOf(0, 5, 10, 15, 20, 30)
 
@@ -52,7 +56,8 @@ class PengingatSalatActivity : AppCompatActivity() {
         toolbar.setNavigationOnClickListener { finish() }
 
         val tvJudul = findViewById<TextView>(R.id.tvJudulWaktu)
-        tvJudul.text = namaSalat
+        val keterangan = LogikaSalatSunnah.keteranganWaktu(namaSalat)
+        tvJudul.text = if (keterangan != null) "$namaSalat\n$keterangan" else namaSalat
 
         switchAktif = findViewById(R.id.switchAktif)
         tvStatusNada = findViewById(R.id.tvStatusNada)
@@ -62,7 +67,7 @@ class PengingatSalatActivity : AppCompatActivity() {
         val prefs = getSharedPreferences("AppSettings", Context.MODE_PRIVATE)
 
         // Cek apakah waktu ini masuk kategori Wajib/Id
-        if (listWaktuWajib.contains(namaSalat)) {
+        if (listWaktuWajib.contains(namaSalat) || listSalatId.contains(namaSalat)) {
             layoutPengingat.visibility = View.VISIBLE
             spinnerPengingat.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, listPengingat)
             

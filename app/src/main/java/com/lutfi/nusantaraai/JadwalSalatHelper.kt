@@ -120,18 +120,41 @@ class JadwalSalatHelper(private val context: Context) {
             }
 
             // 2. Jadwalkan Waktu Sunnah / Terbit (Tanpa Pengingat Sebelum)
+            // Waktunya menurut ketentuan hadis/ulama, lihat
+            // LogikaSalatSunnah: dhuha 20 menit sesudah syuruq,
+            // tahajud awal sepertiga malam terakhir (malam dari
+            // Maghrib ke Subuh), witir sesudah tahajud sebagai
+            // penutup, istikharah tengah malam.
+            val subuhBesokMs = prayerTimes.fajr.time + 24 * 60 * 60 * 1000L
             val waktuSunnahMap = mapOf(
                 "Terbit" to prayerTimes.sunrise.time,
                 "Imsak" to prayerTimes.fajr.time - (10 * 60 * 1000L),
-                "Dhuha" to prayerTimes.sunrise.time + (20 * 60 * 1000L),
-                "Tahajud" to hitungWaktuMalam(prayerTimes.isha.time, prayerTimes.fajr.time, 2.0/3.0),
-                "Istikharah" to hitungWaktuMalam(prayerTimes.isha.time, prayerTimes.fajr.time, 1.0/2.0),
-                "Witir" to hitungWaktuMalam(prayerTimes.isha.time, prayerTimes.fajr.time, 2.0/3.0)
+                "Dhuha" to LogikaSalatSunnah.waktuDhuha(prayerTimes.sunrise.time),
+                "Tahajud" to LogikaSalatSunnah.waktuTahajud(prayerTimes.maghrib.time, subuhBesokMs),
+                "Istikharah" to LogikaSalatSunnah.waktuIstikharah(prayerTimes.maghrib.time, subuhBesokMs),
+                "Witir" to LogikaSalatSunnah.waktuWitir(prayerTimes.maghrib.time, subuhBesokMs)
             )
             for ((nama, waktuMs) in waktuSunnahMap) {
                 if (prefs.getBoolean("aktif_$nama", false)) {
                     setAlarm(alarmManager, waktuMs, nama, (nama.hashCode() * 100) + dayOffset, "SUNNAH")
                 }
+            }
+
+            // 2b. Salat Id hanya pada pagi hari rayanya menurut
+            // pilihan NU atau Muhammadiyah pengguna, 20 menit
+            // sesudah syuruq sampai menjelang Dzuhur.
+            val hijriahHariIni = tanggalHijriahMenurutPilihan(tanggal)
+            val namaSalatId = when {
+                hijriahHariIni?.bulanIndex == 9 && hijriahHariIni.hari == 1 -> "Salat Idul Fitri"
+                hijriahHariIni?.bulanIndex == 11 && hijriahHariIni.hari == 10 -> "Salat Idul Adha"
+                else -> null
+            }
+            if (namaSalatId != null && prefs.getBoolean("aktif_$namaSalatId", false)) {
+                setAlarm(
+                    alarmManager,
+                    LogikaSalatSunnah.waktuSalatId(prayerTimes.sunrise.time),
+                    namaSalatId, 6000 + dayOffset, "SUNNAH"
+                )
             }
 
             // 3. Jadwalkan Notifikasi Hijriah (20 Menit setelah Maghrib)
@@ -174,38 +197,40 @@ class JadwalSalatHelper(private val context: Context) {
         }
     }
 
-    private fun cekPuasaSunnahBesok(cal: Calendar): String {
+    /**
+     * Tanggal Hijriah menurut pilihan pengguna: Muhammadiyah
+     * disesuaikan KHGT, NU disesuaikan rukyat/sidang isbat
+     * pemerintah, dari tabel ketetapan LogikaPuasa. Di luar
+     * jangkauan tabel memakai Umm al-Qura sebagai perkiraan.
+     */
+    private fun tanggalHijriahMenurutPilihan(cal: Calendar): LogikaPuasa.TanggalHijriah? {
+        val prefs = context.getSharedPreferences("AppSettings", Context.MODE_PRIVATE)
+        val ormas = prefs.getString("ramadan_mazhab", "NU") ?: "NU"
+        val hariEpoch = LogikaPuasa.hariEpoch(
+            cal.get(Calendar.YEAR), cal.get(Calendar.MONTH) + 1, cal.get(Calendar.DAY_OF_MONTH)
+        )
+        LogikaPuasa.tanggalHijriah(ormas, hariEpoch)?.let { return it }
         val icuCal = android.icu.util.Calendar.getInstance(
             android.icu.util.TimeZone.getDefault(),
             android.icu.util.ULocale.forLanguageTag("id-ID-u-ca-islamic-umalqura")
         )
         icuCal.timeInMillis = cal.timeInMillis
-
-        val hHari = icuCal.get(android.icu.util.Calendar.DAY_OF_MONTH)
-        val hBulanIndex = icuCal.get(android.icu.util.Calendar.MONTH)
-        val masehiHari = cal.get(Calendar.DAY_OF_WEEK)
-
-        val listPuasa = mutableListOf<String>()
-
-        if (masehiHari == Calendar.MONDAY) listPuasa.add("Puasa Senin")
-        if (masehiHari == Calendar.THURSDAY) listPuasa.add("Puasa Kamis")
-        if (hHari == 13 || hHari == 14 || hHari == 15) listPuasa.add("Puasa Ayyamul Bidh")
-
-        when (hBulanIndex) {
-            0 -> if (hHari == 9) listPuasa.add("Puasa Tasu'a") else if (hHari == 10) listPuasa.add("Puasa Asyura")
-            6 -> listPuasa.add("Puasa Rajab")
-            7 -> listPuasa.add("Puasa Sya'ban")
-            9 -> if (hHari in 2..7) listPuasa.add("Puasa Syawal")
-            11 -> if (hHari == 8) listPuasa.add("Puasa Tarwiyah") else if (hHari == 9) listPuasa.add("Puasa Arafah")
-        }
-
-        return listPuasa.joinToString(", ")
+        return LogikaPuasa.TanggalHijriah(
+            icuCal.get(android.icu.util.Calendar.YEAR),
+            icuCal.get(android.icu.util.Calendar.MONTH),
+            icuCal.get(android.icu.util.Calendar.DAY_OF_MONTH)
+        )
     }
 
-    private fun hitungWaktuMalam(isyaMs: Long, subuhMs: Long, pembagi: Double): Long {
-        var subuh = subuhMs
-        if (subuh < isyaMs) subuh += 24 * 60 * 60 * 1000
-        val durasiMalam = subuh - isyaMs
-        return isyaMs + (durasiMalam * pembagi).toLong()
+    private fun cekPuasaSunnahBesok(cal: Calendar): String {
+        val hijriah = tanggalHijriahMenurutPilihan(cal) ?: return ""
+        // Tiap puasa hanya di masanya sesuai ketetapan, lihat
+        // LogikaPuasa.daftarPuasaBesok: Rajab 1-10, Sya'ban 1-15,
+        // Syawal 2-7, Tasu'a/Asyura, Tarwiyah/Arafah, Ayyamul
+        // Bidh 13-15, Senin/Kamis, dan hari haram puasa kosong.
+        return LogikaPuasa.daftarPuasaBesok(
+            hijriah.bulanIndex, hijriah.hari, cal.get(Calendar.DAY_OF_WEEK)
+        ).joinToString(", ")
     }
+
 }

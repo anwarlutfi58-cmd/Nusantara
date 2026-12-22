@@ -86,10 +86,17 @@ class PengingatPuasaActivity : AppCompatActivity() {
         }
     }
 
+    private fun ormasPilihan(): String {
+        val prefs = getSharedPreferences("AppSettings", Context.MODE_PRIVATE)
+        return prefs.getString("ramadan_mazhab", "NU") ?: "NU"
+    }
+
     private fun tampilkanInfoTanggal() {
-        val info = DataKalenderIslam.getInfoPuasa(namaPuasa, "NU")
+        val info = DataKalenderIslam.getInfoPuasa(namaPuasa, ormasPilihan())
+        val keterangan = LogikaPuasa.keteranganMasa(namaPuasa)
         if (info != null) {
-            tvInfoTanggal.text = "Tanggal Mulai (Perkiraan):\n${info.tanggalMasehi}\n\n(${info.namaHijriah})"
+            tvInfoTanggal.text = "Tanggal Mulai:\n${info.tanggalMasehi}\n\n(${info.namaHijriah})" +
+                (if (keterangan != null) "\n\n$keterangan" else "")
         } else if (namaPuasa.contains("Senin", true)) {
             tvInfoTanggal.text = "Pengingat otomatis setiap hari Senin dan Kamis. Alarm akan berbunyi jam 03:00 pagi."
         } else {
@@ -107,7 +114,7 @@ class PengingatPuasaActivity : AppCompatActivity() {
 
         when {
             nama.contains("Syawal", true) -> {
-                val info = DataKalenderIslam.getInfoPuasa("Puasa Syawal", "NU")
+                val info = DataKalenderIslam.getInfoPuasa("Puasa Syawal", ormasPilihan())
                 if (info != null) {
                     for (i in 0..5) { // 6 hari
                         val targetCal = Calendar.getInstance()
@@ -136,23 +143,38 @@ class PengingatPuasaActivity : AppCompatActivity() {
                 Toast.makeText(this, "Pengingat Senin & Kamis dijadwalkan", Toast.LENGTH_SHORT).show()
             }
             nama.contains("Rajab", true) -> {
-                val info = DataKalenderIslam.getInfoPuasa("Puasa Rajab", "NU")
+                val info = DataKalenderIslam.getInfoPuasa("Puasa Rajab", ormasPilihan())
                 if (info != null) {
-                    val targetCal = Calendar.getInstance().apply { timeInMillis = info.tanggalMulai }
-                    targetCal.set(Calendar.HOUR_OF_DAY, 3)
-                    setAlarm(alarmManager, targetCal.timeInMillis, nama, 700)
+                    // Masa Rajab 1 sampai 10 Rajab saja; yang
+                    // sudah lewat tidak dijadwalkan, sesudah
+                    // 10 Rajab pengingat berhenti.
+                    for (i in 0..9) {
+                        val targetCal = Calendar.getInstance().apply { timeInMillis = info.tanggalMulai }
+                        targetCal.add(Calendar.DAY_OF_MONTH, i)
+                        targetCal.set(Calendar.HOUR_OF_DAY, 3)
+                        targetCal.set(Calendar.MINUTE, 0)
+                        setAlarm(alarmManager, targetCal.timeInMillis, nama, 700 + i)
+                    }
                 }
+                Toast.makeText(this, "Pengingat puasa Rajab 1 sampai 10 Rajab dijadwalkan", Toast.LENGTH_SHORT).show()
             }
             nama.contains("Sya'ban", true) -> {
-                val info = DataKalenderIslam.getInfoPuasa("Puasa Sya'ban", "NU")
+                val info = DataKalenderIslam.getInfoPuasa("Puasa Sya'ban", ormasPilihan())
                 if (info != null) {
-                    val targetCal = Calendar.getInstance().apply { timeInMillis = info.tanggalMulai }
-                    targetCal.set(Calendar.HOUR_OF_DAY, 3)
-                    setAlarm(alarmManager, targetCal.timeInMillis, nama, 800)
+                    // Masa Sya'ban 1 sampai 15 Sya'ban saja;
+                    // sesudah itu pengingat berhenti.
+                    for (i in 0..14) {
+                        val targetCal = Calendar.getInstance().apply { timeInMillis = info.tanggalMulai }
+                        targetCal.add(Calendar.DAY_OF_MONTH, i)
+                        targetCal.set(Calendar.HOUR_OF_DAY, 3)
+                        targetCal.set(Calendar.MINUTE, 0)
+                        setAlarm(alarmManager, targetCal.timeInMillis, nama, 800 + i)
+                    }
                 }
+                Toast.makeText(this, "Pengingat puasa Sya'ban 1 sampai 15 Sya'ban dijadwalkan", Toast.LENGTH_SHORT).show()
             }
             nama.contains("Dzulhijjah", true) -> {
-                val info = DataKalenderIslam.getInfoPuasa("Puasa Dzulhijjah", "NU")
+                val info = DataKalenderIslam.getInfoPuasa("Puasa Dzulhijjah", ormasPilihan())
                 if (info != null) {
                     for (i in 0..1) {
                         val targetCal = Calendar.getInstance().apply { timeInMillis = info.tanggalMulai }
@@ -163,7 +185,7 @@ class PengingatPuasaActivity : AppCompatActivity() {
                 }
             }
             nama.contains("Muharram", true) -> {
-                val info = DataKalenderIslam.getInfoPuasa("Puasa Muharram", "NU")
+                val info = DataKalenderIslam.getInfoPuasa("Puasa Muharram", ormasPilihan())
                 if (info != null) {
                     for (i in 0..1) {
                         val targetCal = Calendar.getInstance().apply { timeInMillis = info.tanggalMulai }

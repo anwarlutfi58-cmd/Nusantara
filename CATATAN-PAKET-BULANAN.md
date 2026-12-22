@@ -3,13 +3,16 @@
 Aturan Lutfi 18 Des 2026: update Nusantara AI dan aplikasi PLA
 Store lain sebulan sekali. Perubahan dikumpulkan, diterbitkan
 bersama sebulan sekali, supaya tidak menghabiskan data pengguna.
-Update terakhir Nusantara AI v1.0.43 terbit 17 Des 2026, jadi
-paket bulanan berikutnya direncanakan sekitar 17 Jan 2027.
+Update terakhir Nusantara AI v1.0.43 terbit 17 Des 2026.
+Perintah Lutfi 22 Des 2026: paket berikutnya dirilis
+1 Januari 2027 di PLA Store (maju dari rencana sekitar
+17 Januari), laporan perbaikan disampaikan hari itu juga,
+tidak menunggu Januari.
 Perubahan di bawah ini sudah dikerjakan dan diuji, tetapi BELUM
 diterbitkan: versi tidak dinaikkan, tidak ada Release baru,
 katalog PLA Store tidak diubah.
 
-## Terkumpul untuk paket sekitar 17 Jan 2027
+## Terkumpul untuk rilis 1 Januari 2027
 
 ### Pencarian sendiri-sendiri per mode (perintah Lutfi 18 Des 2026 07.13 dan 07.15 WIB)
 
@@ -34,7 +37,7 @@ katalog PLA Store tidak diubah.
 - Menu ulangi per tempat yang sudah benar tidak diubah.
 - Bukti: uji otomatis PencarianQuranTest di repo (ayat kursi,
   angka 01/001/1/2, isolasi isi tiap mode, tidak ditemukan),
-  dijalankan CI pada paket bulanan; logika yang sama dibuktikan
+  dijalankan CI pada rilis 1 Januari 2027; logika yang sama dibuktikan
   lokal atas data surat dan batas juz aplikasi.
 - Letak pencarian (keputusan Lutfi 18 Des 2026 07.20 WIB):
   kolom pencarian paling atas, SEBELUM tombol qari, di tiap
@@ -105,12 +108,72 @@ katalog PLA Store tidak diubah.
   mengompilasi dan menjalankan logika favorit/terakhir atas
   data surat dan batas juz aplikasi (16 pemeriksaan lulus).
 
+### Notifikasi puasa, Ramadan NU/Muhammadiyah, salat sunnah (perintah Lutfi 22 Des 2026 18.08-18.11 WIB)
+
+- Sebab Rajab masih muncul lewat 10 hari: di
+  JadwalSalatHelper, puasa Rajab dan Sya'ban ditambahkan
+  untuk seluruh bulan tanpa batas tanggal. Diperbaiki di
+  LogikaPuasa: tiap puasa hanya di masanya sesuai ketetapan
+  dan berhenti sesudahnya, tidak muncul lagi bulan itu.
+  Rajab 1-10 (biasanya 3 atau 10 hari), Sya'ban 1-15,
+  Syawal 6 hari 2-7, Tasu'a 9 Muharram, Asyura 10 Muharram,
+  Tarwiyah 8 Dzulhijjah, Arafah 9 Dzulhijjah, Ayyamul Bidh
+  13-15, Senin dan Kamis tiap pekan. Hari haram puasa
+  (1 Syawal, 10-13 Dzulhijjah) tidak dinotifikasikan puasa
+  apa pun, termasuk Ayyamul Bidh 13 Dzulhijjah dan
+  Senin/Kamis yang jatuh hari raya; di Ramadan tidak ada
+  notifikasi puasa sunnah karena puasanya wajib.
+- Ramadan mengikuti pilihan pengguna tanpa isi manual:
+  Muhammadiyah disesuaikan hisab KHGT, NU disesuaikan
+  rukyat dan sidang isbat pemerintah. Sebelumnya
+  Muhammadiyah dipetakan ke kalender hitungan islamic-civil
+  dan NU ke Umm al-Qura Arab Saudi, notifikasi puasa
+  mengabaikan pilihan, lama Ramadan dikunci 29/30 menurut
+  ormas, dan tahun Ramadan tertulis tetap 1447. Sekarang
+  tabel ketetapan/kalender terbit di LogikaPuasa dengan
+  sumbernya (Maklumat PP Muhammadiyah dan putusan Tarjih
+  KHGT; hasil sidang isbat Kemenag dan Kalender Hijriah
+  Indonesia Kemenag), lama Ramadan dari jarak 1 Ramadan ke
+  1 Syawal ketetapan masing-masing, pilihan yang sama
+  dipakai notifikasi puasa, pengingat puasa, salat Id, dan
+  tanggal Hijriah notifikasi. Tanggal NU sebelum sidang
+  isbat adalah acuan kalender Kemenag dan bisa bergeser
+  oleh rukyat; tabel diperbarui tiap paket bulanan. Di luar
+  tabel memakai Umm al-Qura sebagai perkiraan.
+- Salat sunnah yang ada di aplikasi (Dhuha, Tahajud, Witir,
+  Istikharah, Salat Idul Fitri, Salat Idul Adha) dicek
+  jendela waktunya menurut hadis/ulama terdahulu di
+  LogikaSalatSunnah: Dhuha 20 menit sesudah syuruq sampai
+  menjelang Dzuhur, Tahajud awal sepertiga malam terakhir
+  (malam dihitung Maghrib ke Subuh), Witir sesudah tahajud
+  sebagai penutup salat malam (sebelumnya bersamaan menitnya
+  dengan tahajud), Istikharah tengah malam dengan keterangan
+  tidak terikat waktu khusus, salat Id pagi hari raya
+  sesudah matahari naik menurut pilihan ormas. Pengingat
+  salat Id sebelumnya tidak pernah terjadwal karena nama
+  menu "Salat Idul Fitri/Adha" tidak cocok daftar kode dan
+  tidak ada penjadwalannya; sekarang terjadwal hanya pada
+  pagi hari rayanya. Alarm sahur Ramadan tidak lagi
+  berbunyi pada 1 Syawal. Rawatib, tarawih, gerhana,
+  istisqa, dan tasbih tidak ada menunya, tidak dikarang.
+- Bukti: uji PuasaSalatSunnahTest di repo (sebelum, di
+  dalam, batas akhir, sesudah masa tiap puasa; Ramadan
+  1447 H berbeda Muhammadiyah 18 Feb 2026 dan NU 19 Feb
+  2026, 1448 H awal sama 8 Feb 2027 Syawal berbeda 9 dan
+  10 Mar 2027; jendela waktu salat sunnah sebelum, di
+  dalam, sesudah), dijalankan CI pada rilis 1 Januari 2027;
+  logika yang sama dibuktikan lokal 30 pemeriksaan
+  tanggal/waktu lulus, termasuk 22 Des 2026 adalah
+  13 Rajab 1448 H sehingga tinggal Ayyamul Bidh, bukan
+  puasa Rajab lagi.
+
 ## Saat paket diterbitkan
 
-1. Naikkan versi satu kali untuk seluruh isi paket.
+1. Tanggal 1 Januari 2027: naikkan versi satu kali untuk
+   seluruh isi paket.
 2. Jalankan build GitHub Actions sampai hijau, termasuk uji
    PencarianQuranTest, PencarianLetakRenderTest,
-   FavoritTerakhirTest, dan daftar
+   FavoritTerakhirTest, PuasaSalatSunnahTest, dan daftar
    periksa keamanan MASVS.
 3. Terbitkan Release dan perbarui katalog PLA Store kedua
    berkas, catatan rilis hanya perubahan paket ini.

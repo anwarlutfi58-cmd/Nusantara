@@ -61,15 +61,31 @@ class AlarmReceiver : BroadcastReceiver() {
         }
 
         val cal = java.util.Calendar.getInstance().apply { add(java.util.Calendar.DAY_OF_MONTH, 1) }
-        val icuCal = android.icu.util.Calendar.getInstance(
-            android.icu.util.TimeZone.getDefault(),
-            android.icu.util.ULocale.forLanguageTag("id-ID-u-ca-islamic-umalqura")
+        // Tanggal Hijriah mengikuti pilihan pengguna, sama
+        // dengan penentuan puasanya: Muhammadiyah KHGT,
+        // NU rukyat/sidang isbat pemerintah.
+        val prefs = context.getSharedPreferences("AppSettings", Context.MODE_PRIVATE)
+        val ormas = prefs.getString("ramadan_mazhab", "NU") ?: "NU"
+        val hariEpoch = LogikaPuasa.hariEpoch(
+            cal.get(java.util.Calendar.YEAR),
+            cal.get(java.util.Calendar.MONTH) + 1,
+            cal.get(java.util.Calendar.DAY_OF_MONTH)
         )
-        icuCal.timeInMillis = cal.timeInMillis
-        
-        val hHari = icuCal.get(android.icu.util.Calendar.DAY_OF_MONTH)
-        val hBulanIndex = icuCal.get(android.icu.util.Calendar.MONTH)
-        val hTahun = icuCal.get(android.icu.util.Calendar.YEAR)
+        val hijriah = LogikaPuasa.tanggalHijriah(ormas, hariEpoch) ?: run {
+            val icuCal = android.icu.util.Calendar.getInstance(
+                android.icu.util.TimeZone.getDefault(),
+                android.icu.util.ULocale.forLanguageTag("id-ID-u-ca-islamic-umalqura")
+            )
+            icuCal.timeInMillis = cal.timeInMillis
+            LogikaPuasa.TanggalHijriah(
+                icuCal.get(android.icu.util.Calendar.YEAR),
+                icuCal.get(android.icu.util.Calendar.MONTH),
+                icuCal.get(android.icu.util.Calendar.DAY_OF_MONTH)
+            )
+        }
+        val hHari = hijriah.hari
+        val hBulanIndex = hijriah.bulanIndex
+        val hTahun = hijriah.tahun
         
         val namaBulan = arrayOf("Muharram", "Safar", "Rabiul Awal", "Rabiul Akhir", "Jumadil Awal", "Jumadil Akhir", "Rajab", "Sya'ban", "Ramadhan", "Syawal", "Dzulqa'dah", "Dzulhijjah")
         val tanggalHijriah = "$hHari ${namaBulan.getOrElse(hBulanIndex) { "Bulan" }} $hTahun H"

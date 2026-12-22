@@ -27,7 +27,7 @@ class PengingatRamadanActivity : AppCompatActivity() {
     private lateinit var tvStatusNada: TextView
     private lateinit var switchAktif: Switch
 
-    private val listMazhab = arrayOf("NU / Pemerintah (Rukyat)", "Muhammadiyah (Hisab)")
+    private val listMazhab = arrayOf("NU / Pemerintah (Rukyat dan Sidang Isbat)", "Muhammadiyah (Hisab KHGT)")
     private val listWaktuSahur = arrayOf("2 Jam Sebelum Imsak", "1 Jam Sebelum Imsak", "90 Menit Sebelum Imsak", "30 Menit Sebelum Imsak")
     private val listMenit = intArrayOf(120, 60, 90, 30)
 
@@ -57,6 +57,8 @@ class PengingatRamadanActivity : AppCompatActivity() {
         switchAktif = findViewById(R.id.switchAktifRamadan)
 
         spinnerMazhab.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, listMazhab)
+        spinnerMazhab.contentDescription =
+            "Pilihan penentuan awal Ramadan, NU Pemerintah atau Muhammadiyah. Tanggal menyesuaikan sendiri, tidak perlu mengisi manual."
         spinnerWaktuSahur.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, listWaktuSahur)
 
         val prefs = getSharedPreferences("AppSettings", Context.MODE_PRIVATE)
@@ -106,11 +108,11 @@ class PengingatRamadanActivity : AppCompatActivity() {
         val infoNU = DataKalenderIslam.getRamadanStartDate("NU")
 
         tvInfoRamadan.text = buildString {
-            append("🌙 Ramadan 1447 H (Perkiraan):\n\n")
-            append("• NU/Pemerintah (Rukyat):\n  Mulai ${infoNU.tanggalMasehi}\n\n")
-            append("• Muhammadiyah (Hisab):\n  Mulai ${infoMuh.tanggalMasehi}\n\n")
-            append("📌 Mazhab dipilih: ${if (mazhab == "NU") "NU/Pemerintah" else "Muhammadiyah"}\n")
-            append("Tanggal mulai: ${info.tanggalMasehi}")
+            append("🌙 Ramadan ${info.tahunHijriah} H:\n\n")
+            append("• NU/Pemerintah (rukyat dan sidang isbat):\n  Mulai ${infoNU.tanggalMasehi}, ${infoNU.durasiHari} hari\n\n")
+            append("• Muhammadiyah (hisab KHGT):\n  Mulai ${infoMuh.tanggalMasehi}, ${infoMuh.durasiHari} hari\n\n")
+            append("📌 Pilihan dipakai: ${if (mazhab == "NU") "NU/Pemerintah" else "Muhammadiyah"}\n")
+            append("Tanggal mulai: ${info.tanggalMasehi}. Tanggal menyesuaikan sendiri mengikuti pilihan, tidak perlu mengisi manual.")
         }
 
         val prefs = getSharedPreferences("AppSettings", Context.MODE_PRIVATE)
@@ -138,7 +140,9 @@ class PengingatRamadanActivity : AppCompatActivity() {
 
         if (switchAktif.isChecked) {
             val info = DataKalenderIslam.getRamadanStartDate(mazhab)
-            val durasiHari = if (mazhab == "Muhammadiyah") 29 else 30
+            // Lama Ramadan dari ketetapan masing-masing ormas,
+            // tidak dikunci 29 atau 30 menurut ormas.
+            val durasiHari = info.durasiHari
             val endDate = DataKalenderIslam.getEndDate(info.tanggalMulai, durasiHari)
 
             prefs.edit().apply {
@@ -178,7 +182,9 @@ class PengingatRamadanActivity : AppCompatActivity() {
         for (dayOffset in 0 until 30) {
             val dayCal = startCal.clone() as Calendar
             dayCal.add(Calendar.DAY_OF_MONTH, dayOffset)
-            if (dayCal.timeInMillis > endDate) break
+            // endDate adalah 1 Syawal; alarm sahur/berbuka
+            // tidak boleh berbunyi pada hari raya.
+            if (dayCal.timeInMillis >= endDate) break
 
             val dateComponents = DateComponents.from(dayCal.time)
             val coordinates = Coordinates(lat, lng)
