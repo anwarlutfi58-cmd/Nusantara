@@ -20,13 +20,26 @@ class AlarmReceiver : BroadcastReceiver() {
         val tipe = intent.getStringExtra("TIPE") ?: "ADZAN"
 
         if (tipe == "HIJRI_NOTIF") {
-            tampilkanNotifHijriah(context, namaSalat)
+            // Keterangan puasa dihitung ulang saat notifikasi
+            // berbunyi, tidak memakai teks yang disimpan alarm
+            // lama. Alarm yang dijadwalkan versi lama pernah
+            // membawa "Puasa Rajab" sampai 15 Rajab padahal
+            // masanya sudah lewat; hitung ulang menutup jalur itu.
+            tampilkanNotifHijriah(context)
             Handler(Looper.getMainLooper()).postDelayed({
                 val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
                 manager.cancel(999)
             }, 20 * 60 * 1000L)
             return
         }
+
+        // Sholat sunnah dan puasa hanya diingatkan bila
+        // diaktifkan pengguna; alarm lama yang masih tersimpan
+        // sesudah pengguna menonaktifkannya tidak berbunyi.
+        if (tipe == "SUNNAH" && !PilihanIbadah.aktifSalatSunnah(context, namaSalat)) return
+        if (namaSalat.startsWith("Puasa") &&
+            !PilihanIbadah.aktifPuasa(context, namaSalat)
+        ) return
 
         val serviceIntent = Intent(context, AdzanService::class.java).apply {
             putExtra("NAMA_SALAT", namaSalat)
@@ -52,7 +65,7 @@ class AlarmReceiver : BroadcastReceiver() {
         }
     }
 
-    private fun tampilkanNotifHijriah(context: Context, infoPuasa: String) {
+    private fun tampilkanNotifHijriah(context: Context) {
         val channelId = "hijriah_channel"
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(channelId, "Info Puasa Sunnah", NotificationManager.IMPORTANCE_DEFAULT)
@@ -89,6 +102,18 @@ class AlarmReceiver : BroadcastReceiver() {
         
         val namaBulan = arrayOf("Muharram", "Safar", "Rabiul Awal", "Rabiul Akhir", "Jumadil Awal", "Jumadil Akhir", "Rajab", "Sya'ban", "Ramadhan", "Syawal", "Dzulqa'dah", "Dzulhijjah")
         val tanggalHijriah = "$hHari ${namaBulan.getOrElse(hBulanIndex) { "Bulan" }} $hTahun H"
+
+        // Satu sumber logika puasa yang sama dengan menu dan
+        // penjadwal, mengikuti Aktifkan/Nonaktifkan dan pilihan
+        // jumlah hari pengguna. Kosong berarti tidak ada
+        // notifikasi puasa sama sekali.
+        val infoPuasa = LogikaPuasa.keteranganPuasa(
+            LogikaPuasa.daftarPuasaBesok(
+                hBulanIndex, hHari, cal.get(java.util.Calendar.DAY_OF_WEEK),
+                PilihanIbadah.pilihanPuasa(context)
+            )
+        )
+        if (infoPuasa.isEmpty()) return
 
         val notification = NotificationCompat.Builder(context, channelId)
             .setContentTitle("🌙 Masuk Tanggal Hijriah Baru")

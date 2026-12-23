@@ -53,7 +53,9 @@ class PuasaSalatSunnahTest {
     }
 
     @Test fun dzulhijjahTarwiyahArafahDanHaramSesudahnya() {
-        assertEquals(emptyList<String>(), puasa(11, 7))
+        // Pilihan bawaan uji 9 hari mulai 1 Dzulhijjah.
+        assertEquals(listOf("Puasa Dzulhijjah"), puasa(11, 1))
+        assertEquals(listOf("Puasa Dzulhijjah"), puasa(11, 7))
         assertEquals(listOf("Puasa Tarwiyah"), puasa(11, 8))
         assertEquals(listOf("Puasa Arafah"), puasa(11, 9))
         // Idul Adha dan tasyrik haram puasa, termasuk Senin dan
@@ -138,6 +140,115 @@ class PuasaSalatSunnahTest {
         assertFalse(
             "Puasa Rajab" in LogikaPuasa.daftarPuasaBesok(duaDuaDes.bulanIndex, duaDuaDes.hari, 3)
         )
+    }
+
+    @Test fun kasusBosLimaBelasRajabHariKamis() {
+        // Kasus Bos 23 Des 2026: besok 15 Rajab 1448 H hari
+        // Kamis. Keterangan lama bertumpuk "Puasa Kamis, Puasa
+        // Ayyamul Bidh, Puasa Rajab" padahal Rajab sudah lewat
+        // 10. Yang benar rapi dan tanpa Puasa Rajab, pada
+        // pilihan Rajab 3 maupun 10.
+        for (hariRajab in listOf(3, 10)) {
+            val daftar = LogikaPuasa.daftarPuasaBesok(
+                6, 15, 5, LogikaPuasa.PilihanPuasa(hariRajab = hariRajab)
+            )
+            assertFalse("Puasa Rajab" in daftar)
+            assertEquals(
+                "Puasa Kamis dan Ayyamul Bidh",
+                LogikaPuasa.keteranganPuasa(daftar)
+            )
+        }
+        // Tanggal Hijriahnya persis: 24 Des 2026 = 15 Rajab 1448.
+        val besok = LogikaPuasa.tanggalHijriah(
+            "NU", LogikaPuasa.hariEpoch(2026, 12, 24)
+        )!!
+        assertEquals(LogikaPuasa.TanggalHijriah(1448, 6, 15), besok)
+    }
+
+    @Test fun pilihanHariRajabTigaVsSepuluh() {
+        val tiga = LogikaPuasa.PilihanPuasa(hariRajab = 3)
+        val sepuluh = LogikaPuasa.PilihanPuasa(hariRajab = 10)
+        assertTrue("Puasa Rajab" in LogikaPuasa.daftarPuasaBesok(6, 3, 4, tiga))
+        assertFalse("Puasa Rajab" in LogikaPuasa.daftarPuasaBesok(6, 4, 4, tiga))
+        assertTrue("Puasa Rajab" in LogikaPuasa.daftarPuasaBesok(6, 10, 4, sepuluh))
+        assertFalse("Puasa Rajab" in LogikaPuasa.daftarPuasaBesok(6, 11, 4, sepuluh))
+        assertFalse("Puasa Rajab" in LogikaPuasa.daftarPuasaBesok(6, 15, 4, tiga))
+        assertFalse("Puasa Rajab" in LogikaPuasa.daftarPuasaBesok(6, 15, 4, sepuluh))
+    }
+
+    @Test fun pilihanHariDzulhijjahDuaVsSembilan() {
+        // 2 hari: Tarwiyah 8 dan Arafah 9 saja. 9 hari: mulai
+        // tanggal 1 sampai 9. Tanggal 10 haram puasa keduanya.
+        val dua = LogikaPuasa.PilihanPuasa(hariDzulhijjah = 2)
+        val sembilan = LogikaPuasa.PilihanPuasa(hariDzulhijjah = 9)
+        assertEquals(emptyList<String>(), LogikaPuasa.daftarPuasaBesok(11, 1, 4, dua))
+        assertEquals(emptyList<String>(), LogikaPuasa.daftarPuasaBesok(11, 7, 4, dua))
+        assertEquals(listOf("Puasa Tarwiyah"), LogikaPuasa.daftarPuasaBesok(11, 8, 4, dua))
+        assertEquals(listOf("Puasa Arafah"), LogikaPuasa.daftarPuasaBesok(11, 9, 4, dua))
+        assertEquals(listOf("Puasa Dzulhijjah"), LogikaPuasa.daftarPuasaBesok(11, 1, 4, sembilan))
+        assertEquals(listOf("Puasa Tarwiyah"), LogikaPuasa.daftarPuasaBesok(11, 8, 4, sembilan))
+        assertEquals(listOf("Puasa Arafah"), LogikaPuasa.daftarPuasaBesok(11, 9, 4, sembilan))
+        assertEquals(emptyList<String>(), LogikaPuasa.daftarPuasaBesok(11, 10, 4, dua))
+        assertEquals(emptyList<String>(), LogikaPuasa.daftarPuasaBesok(11, 10, 4, sembilan))
+    }
+
+    @Test fun puasaNonaktifTidakDinotifikasikan() {
+        val semuaNonaktif = LogikaPuasa.PilihanPuasa(
+            aktifSeninKamis = false, aktifAyyamulBidh = false,
+            aktifRajab = false, aktifSyaban = false, aktifSyawal = false,
+            aktifDzulhijjah = false, aktifMuharram = false
+        )
+        assertEquals(emptyList<String>(), LogikaPuasa.daftarPuasaBesok(6, 15, 5, semuaNonaktif))
+        assertEquals(emptyList<String>(), LogikaPuasa.daftarPuasaBesok(6, 1, 4, semuaNonaktif))
+        assertEquals(emptyList<String>(), LogikaPuasa.daftarPuasaBesok(11, 9, 4, semuaNonaktif))
+        // Rajab nonaktif tetapi Kamis dan Ayyamul Bidh aktif:
+        // keterangan tanpa Rajab dan tidak bertumpuk.
+        val tanpaRajab = LogikaPuasa.PilihanPuasa(aktifRajab = false)
+        assertEquals(
+            "Puasa Kamis dan Ayyamul Bidh",
+            LogikaPuasa.keteranganPuasa(LogikaPuasa.daftarPuasaBesok(6, 15, 5, tanpaRajab))
+        )
+        // Keterangan rapi tidak dobel.
+        assertEquals(
+            "Puasa Kamis",
+            LogikaPuasa.keteranganPuasa(listOf("Puasa Kamis", "Puasa Kamis"))
+        )
+    }
+
+    @Test fun seninKamisBerlakuUntukSemua() {
+        // Bawaan pilihan: Senin Kamis aktif untuk semua
+        // pengguna tanpa harus mengaktifkan dulu.
+        assertTrue(LogikaPuasa.PilihanPuasa().aktifSeninKamis)
+        assertEquals(
+            listOf("Puasa Kamis"),
+            LogikaPuasa.daftarPuasaBesok(
+                1, 5, 5,
+                LogikaPuasa.PilihanPuasa(
+                    aktifAyyamulBidh = false, aktifRajab = false,
+                    aktifSyaban = false, aktifSyawal = false,
+                    aktifDzulhijjah = false, aktifMuharram = false
+                )
+            )
+        )
+    }
+
+    @Test fun salatSunnahNonaktifTidakDiingatkan() {
+        // Bawaan nonaktif: tidak diingatkan.
+        assertFalse(LogikaSalatSunnah.bolehDiingatkan("Salat Dhuha", emptyMap()))
+        assertFalse(
+            LogikaSalatSunnah.bolehDiingatkan(
+                "Salat Tahajud", mapOf("Salat Tahajud" to false, "Tahajud" to false)
+            )
+        )
+        // Nama menu dan nama kunci penjadwal sama-sama diakui.
+        assertTrue(
+            LogikaSalatSunnah.bolehDiingatkan("Salat Dhuha", mapOf("Salat Dhuha" to true))
+        )
+        assertTrue(
+            LogikaSalatSunnah.bolehDiingatkan("Dhuha", mapOf("Salat Dhuha" to true))
+        )
+        assertEquals("Dhuha", LogikaSalatSunnah.namaKunci("Salat Dhuha"))
+        assertEquals("Salat Idul Fitri", LogikaSalatSunnah.namaKunci("Salat Idul Fitri"))
     }
 
     @Test fun jendelaWaktuSalatSunnah() {

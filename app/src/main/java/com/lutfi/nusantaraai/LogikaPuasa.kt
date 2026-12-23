@@ -51,6 +51,38 @@ object LogikaPuasa {
 
     data class TanggalHijriah(val tahun: Int, val bulanIndex: Int, val hari: Int)
 
+    /**
+     * Pilihan pengguna 23 Des 2026: tiap puasa ada menu
+     * Aktifkan/Nonaktifkan dan yang ada pilihan jumlah harinya
+     * dikasih pilihan hari. Pengingat/notifikasi hanya untuk
+     * puasa yang diaktifkan, jumlah hari mengikuti pilihan:
+     * Rajab 3 atau 10 hari mulai 1 Rajab (pilihan amalan pengguna;
+     * tidak ada hadis sahih khusus 3/10 Rajab, hadis keutamaan
+     * Rajab dhaif/palsu menurut Ibnu Hajar), Dzulhijjah 2 hari
+     * (Tarwiyah 8 dan Arafah 9) atau 9 hari mulai 1 Dzulhijjah
+     * (HR Abu Dawud 2437 puasa sembilan hari Dzulhijjah, Arafah
+     * HR Muslim; hadis khusus Tarwiyah maudhu), Sya'ban 1-15
+     * (Nabi paling banyak berpuasa di Sya'ban HR Bukhari 1969
+     * Muslim 1156; hadis khusus Nisfu dhaif), Muharram 1 hari (Asyura) atau
+     * 2 hari (Tasu'a dan Asyura). Senin Kamis berlaku untuk
+     * semua pengguna, jadi bawaannya aktif. Nilai bawaan di
+     * sini semua aktif masa penuh untuk uji logika; aplikasi
+     * selalu mengirim pilihan tersimpan pengguna.
+     */
+    data class PilihanPuasa(
+        val aktifSeninKamis: Boolean = true,
+        val aktifAyyamulBidh: Boolean = true,
+        val aktifRajab: Boolean = true,
+        val hariRajab: Int = 10,
+        val aktifSyaban: Boolean = true,
+        
+        val aktifSyawal: Boolean = true,
+        val aktifDzulhijjah: Boolean = true,
+        val hariDzulhijjah: Int = 9,
+        val aktifMuharram: Boolean = true,
+        val hariMuharram: Int = 2
+    )
+
     data class RamadanInfo(
         val tahunHijriah: Int,
         val mulaiEpoch: Long,
@@ -141,61 +173,109 @@ object LogikaPuasa {
         .minByOrNull { it.hariEpoch }
 
     /**
-     * Daftar puasa sunnah besok. Tiap puasa hanya di masanya:
-     * - Senin dan Kamis: tiap pekan, kecuali hari haram puasa
-     *   dan kecuali Ramadan karena puasanya wajib.
+     * Daftar puasa sunnah besok menurut pilihan pengguna.
+     * Tiap puasa hanya di masanya dan hanya bila diaktifkan:
+     * - Senin dan Kamis: tiap pekan untuk semua pengguna
+     *   (bawaan aktif), kecuali hari haram puasa dan kecuali
+     *   Ramadan karena puasanya wajib.
      * - Ayyamul Bidh: 13, 14, 15 tiap bulan, kecuali Ramadan
      *   dan 13 Dzulhijjah yang termasuk hari tasyrik.
-     * - Tasu'a 9 Muharram, Asyura 10 Muharram.
-     * - Rajab: 1 sampai 10 Rajab saja, sesudah itu berhenti.
-     * - Sya'ban: 1 sampai 15 Sya'ban (Nisfu Sya'ban), sesudah
-     *   itu berhenti.
+     * - Rajab: pilihan 3 hari (1-3) atau 10 hari (1-10);
+     *   sesudah pilihan itu berhenti, di 15 Rajab tidak ada
+     *   keterangan Puasa Rajab pada pilihan mana pun.
+     * - Sya'ban: 1 sampai 15; Nabi paling banyak berpuasa di
+     *   Sya'ban (HR Bukhari Muslim), hadis khusus Nisfu dhaif
+     *   jadi tidak dijadikan pilihan 1 hari.
      * - Syawal: 6 hari, 2 sampai 7 Syawal.
-     * - Tarwiyah 8 Dzulhijjah, Arafah 9 Dzulhijjah.
+     * - Dzulhijjah: pilihan 2 hari (Tarwiyah 8 dan Arafah 9,
+     *   yang biasa disebut puasa haji) atau 9 hari mulai
+     *   1 Dzulhijjah; Arafah sahih HR Muslim, sembilan hari
+     *   HR Abu Dawud 2437, hadis khusus Tarwiyah maudhu.
+     * - Muharram: pilihan 1 hari (Asyura 10) atau 2 hari
+     *   (Tasu'a 9 dan Asyura 10).
      * Hari haram puasa tidak dinotifikasikan puasa apa pun:
      * 1 Syawal, 10 Dzulhijjah, dan 11 sampai 13 Dzulhijjah.
      */
-    fun daftarPuasaBesok(bulanHijriah: Int, hariHijriah: Int, hariMasehi: Int): List<String> {
+    fun daftarPuasaBesok(
+        bulanHijriah: Int, hariHijriah: Int, hariMasehi: Int,
+        pilihan: PilihanPuasa = PilihanPuasa()
+    ): List<String> {
         val haramPuasa = (bulanHijriah == 9 && hariHijriah == 1) ||
             (bulanHijriah == 11 && hariHijriah in 10..13)
         if (haramPuasa) return emptyList()
 
         val daftar = mutableListOf<String>()
         if (bulanHijriah != 8) {
-            if (hariMasehi == 2) daftar.add("Puasa Senin")
-            if (hariMasehi == 5) daftar.add("Puasa Kamis")
-            if (hariHijriah in 13..15) daftar.add("Puasa Ayyamul Bidh")
+            if (pilihan.aktifSeninKamis && hariMasehi == 2) daftar.add("Puasa Senin")
+            if (pilihan.aktifSeninKamis && hariMasehi == 5) daftar.add("Puasa Kamis")
+            if (pilihan.aktifAyyamulBidh && hariHijriah in 13..15) {
+                daftar.add("Puasa Ayyamul Bidh")
+            }
         }
         when (bulanHijriah) {
-            0 -> {
-                if (hariHijriah == 9) daftar.add("Puasa Tasu'a")
+            0 -> if (pilihan.aktifMuharram) {
+                if (pilihan.hariMuharram >= 2 && hariHijriah == 9) daftar.add("Puasa Tasu'a")
                 if (hariHijriah == 10) daftar.add("Puasa Asyura")
             }
-            6 -> if (hariHijriah in 1..10) daftar.add("Puasa Rajab")
-            7 -> if (hariHijriah in 1..15) daftar.add("Puasa Sya'ban")
-            9 -> if (hariHijriah in 2..7) daftar.add("Puasa Syawal")
-            11 -> {
-                if (hariHijriah == 8) daftar.add("Puasa Tarwiyah")
-                if (hariHijriah == 9) daftar.add("Puasa Arafah")
+            6 -> if (pilihan.aktifRajab && hariHijriah in 1..pilihan.hariRajab.coerceIn(1, 10)) {
+                daftar.add("Puasa Rajab")
+            }
+            7 -> if (pilihan.aktifSyaban && hariHijriah in 1..15) {
+                daftar.add("Puasa Sya'ban")
+            }
+            9 -> if (pilihan.aktifSyawal && hariHijriah in 2..7) {
+                daftar.add("Puasa Syawal")
+            }
+            11 -> if (pilihan.aktifDzulhijjah && (
+                (pilihan.hariDzulhijjah <= 2 && hariHijriah in 8..9) ||
+                (pilihan.hariDzulhijjah > 2 && hariHijriah in 1..9)
+            )) {
+                daftar.add(
+                    when (hariHijriah) {
+                        8 -> "Puasa Tarwiyah"
+                        9 -> "Puasa Arafah"
+                        else -> "Puasa Dzulhijjah"
+                    }
+                )
             }
         }
-        return daftar
+        return daftar.distinct()
+    }
+
+    /**
+     * Keterangan puasa yang bersamaan ditulis rapi sekali:
+     * "Puasa Kamis dan Ayyamul Bidh", bukan bertumpuk
+     * "Puasa Kamis, Puasa Ayyamul Bidh, Puasa Rajab".
+     */
+    fun keteranganPuasa(daftar: List<String>): String {
+        val bersih = daftar.distinct()
+        if (bersih.isEmpty()) return ""
+        val nama = bersih.mapIndexed { i, n ->
+            if (i == 0) n else n.removePrefix("Puasa ")
+        }
+        return when (nama.size) {
+            1 -> nama[0]
+            2 -> "${nama[0]} dan ${nama[1]}"
+            else -> nama.dropLast(1).joinToString(", ") + " dan " + nama.last()
+        }
     }
 
     /** Keterangan masa tiap puasa untuk layar pengingat. */
     fun keteranganMasa(namaPuasa: String): String? = when {
         namaPuasa.contains("Rajab", true) ->
-            "Masa puasa Rajab: 1 sampai 10 Rajab. Sesudah 10 Rajab pengingat berhenti."
+            "Pilihan amalan puasa Rajab: 3 hari (1 sampai 3 Rajab) atau 10 hari (1 sampai 10 Rajab). Terus terang: tidak ada hadis sahih khusus puasa 3 atau 10 Rajab, hadis keutamaan Rajab dhaif atau palsu; Rajab bulan haram, puasa umumnya dianjurkan. Sesudah pilihan itu pengingat berhenti."
         namaPuasa.contains("Sya'ban", true) ->
-            "Masa puasa Sya'ban: 1 sampai 15 Sya'ban. Sesudah 15 Sya'ban pengingat berhenti."
+            "Masa puasa Sya'ban: 1 sampai 15 Sya'ban. Nabi paling banyak berpuasa di bulan Sya'ban (HR Bukhari dan Muslim); hadis khusus puasa Nisfu Sya'ban dhaif, jadi tidak dijadikan pilihan tersendiri."
         namaPuasa.contains("Syawal", true) ->
             "Masa puasa Syawal: 6 hari, 2 sampai 7 Syawal."
         namaPuasa.contains("Dzulhijjah", true) ->
-            "Puasa Tarwiyah 8 Dzulhijjah dan puasa Arafah 9 Dzulhijjah."
+            "Pilihan masa puasa Dzulhijjah: 2 hari (Tarwiyah tanggal 8 dan Arafah tanggal 9) atau 9 hari mulai tanggal 1 Dzulhijjah. Puasa Arafah sahih (HR Muslim), puasa sembilan hari Dzulhijjah HR Abu Dawud; hadis khusus keutamaan Tarwiyah maudhu, tanggal 8 masuk sebagai bagian sembilan hari atau pasangan Arafah."
         namaPuasa.contains("Muharram", true) ->
-            "Puasa Tasu'a 9 Muharram dan puasa Asyura 10 Muharram."
+            "Pilihan masa puasa Muharram: 1 hari (Asyura, 10 Muharram) atau 2 hari (Tasu'a 9 dan Asyura 10 Muharram), berdasarkan hadis sahih HR Muslim."
         namaPuasa.contains("Senin", true) ->
-            "Puasa Senin dan Kamis setiap pekan, kecuali hari raya dan hari tasyrik."
+            "Puasa Senin dan Kamis setiap pekan untuk semua pengguna, kecuali hari raya dan hari tasyrik. Bisa dinonaktifkan di menu ini."
+        namaPuasa.contains("Ayyamul", true) ->
+            "Puasa Ayyamul Bidh tanggal 13, 14, dan 15 tiap bulan Hijriah, kecuali Ramadan dan 13 Dzulhijjah."
         else -> null
     }
 }

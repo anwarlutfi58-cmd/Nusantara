@@ -135,7 +135,10 @@ class JadwalSalatHelper(private val context: Context) {
                 "Witir" to LogikaSalatSunnah.waktuWitir(prayerTimes.maghrib.time, subuhBesokMs)
             )
             for ((nama, waktuMs) in waktuSunnahMap) {
-                if (prefs.getBoolean("aktif_$nama", false)) {
+                // Hanya sholat sunnah yang diaktifkan pengguna;
+                // nama menu "Salat Dhuha" dan nama kunci "Dhuha"
+                // disamakan di PilihanIbadah.
+                if (PilihanIbadah.aktifSalatSunnah(context, nama)) {
                     setAlarm(alarmManager, waktuMs, nama, (nama.hashCode() * 100) + dayOffset, "SUNNAH")
                 }
             }
@@ -149,7 +152,7 @@ class JadwalSalatHelper(private val context: Context) {
                 hijriahHariIni?.bulanIndex == 11 && hijriahHariIni.hari == 10 -> "Salat Idul Adha"
                 else -> null
             }
-            if (namaSalatId != null && prefs.getBoolean("aktif_$namaSalatId", false)) {
+            if (namaSalatId != null && PilihanIbadah.aktifSalatSunnah(context, namaSalatId)) {
                 setAlarm(
                     alarmManager,
                     LogikaSalatSunnah.waktuSalatId(prayerTimes.sunrise.time),
@@ -224,13 +227,17 @@ class JadwalSalatHelper(private val context: Context) {
 
     private fun cekPuasaSunnahBesok(cal: Calendar): String {
         val hijriah = tanggalHijriahMenurutPilihan(cal) ?: return ""
-        // Tiap puasa hanya di masanya sesuai ketetapan, lihat
-        // LogikaPuasa.daftarPuasaBesok: Rajab 1-10, Sya'ban 1-15,
-        // Syawal 2-7, Tasu'a/Asyura, Tarwiyah/Arafah, Ayyamul
-        // Bidh 13-15, Senin/Kamis, dan hari haram puasa kosong.
-        return LogikaPuasa.daftarPuasaBesok(
-            hijriah.bulanIndex, hijriah.hari, cal.get(Calendar.DAY_OF_WEEK)
-        ).joinToString(", ")
+        // Satu sumber logika puasa yang sama untuk semua jalur:
+        // hanya puasa yang diaktifkan pengguna, jumlah hari
+        // mengikuti pilihan (Rajab 3/10, Dzulhijjah 8/9 mulai
+        // tanggal 1), Senin Kamis berlaku untuk semua, dan
+        // keterangan bersamaan ditulis rapi sekali.
+        return LogikaPuasa.keteranganPuasa(
+            LogikaPuasa.daftarPuasaBesok(
+                hijriah.bulanIndex, hijriah.hari, cal.get(Calendar.DAY_OF_WEEK),
+                PilihanIbadah.pilihanPuasa(context)
+            )
+        )
     }
 
 }

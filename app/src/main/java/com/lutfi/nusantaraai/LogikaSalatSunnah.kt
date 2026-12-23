@@ -72,6 +72,28 @@ object LogikaSalatSunnah {
     fun dalamWaktuSalatId(syuruqMs: Long, dzuhurMs: Long, waktuMs: Long): Boolean =
         waktuMs >= syuruqMs + 15 * MENIT && waktuMs < dzuhurMs
 
+    /**
+     * Nama kunci aktif yang sama untuk menu dan penjadwal.
+     * Menu menulis "Salat Dhuha" sedangkan penjadwal memakai
+     * "Dhuha"; tanpa penyamaan ini pengingat sholat sunnah
+     * yang diaktifkan pengguna tidak pernah terjadwal.
+     */
+    fun namaKunci(namaSalat: String): String = when (namaSalat) {
+        "Salat Dhuha" -> "Dhuha"
+        "Salat Tahajud" -> "Tahajud"
+        "Salat Witir" -> "Witir"
+        "Salat Istikharah" -> "Istikharah"
+        else -> namaSalat
+    }
+
+    /**
+     * Sholat sunnah hanya diingatkan bila diaktifkan pengguna.
+     * Peta aktif boleh memakai nama menu ("Salat Dhuha") atau
+     * nama kunci ("Dhuha"); bawaannya nonaktif.
+     */
+    fun bolehDiingatkan(namaSalat: String, aktif: Map<String, Boolean>): Boolean =
+        aktif[namaSalat] == true || aktif[namaKunci(namaSalat)] == true
+
     /** Keterangan waktu tiap salat sunnah untuk layar pengingat. */
     fun keteranganWaktu(namaSalat: String): String? = when (namaSalat) {
         "Dhuha", "Salat Dhuha" ->

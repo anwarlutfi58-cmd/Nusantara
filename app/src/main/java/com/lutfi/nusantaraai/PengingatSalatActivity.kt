@@ -79,15 +79,32 @@ class PengingatSalatActivity : AppCompatActivity() {
             layoutPengingat.visibility = View.GONE
         }
 
-        val statusAktif = prefs.getBoolean("aktif_$namaSalat", listWaktuWajib.contains(namaSalat))
+        val statusAktif = if (listWaktuWajib.contains(namaSalat)) {
+            prefs.getBoolean("aktif_$namaSalat", true)
+        } else {
+            // Sholat sunnah: nama menu dan nama kunci disamakan.
+            PilihanIbadah.aktifSalatSunnah(this, namaSalat)
+        }
         switchAktif.isChecked = statusAktif
+        perbaruiLabelSaklar(statusAktif)
 
         val nadaKustom = prefs.getString("ringtone_$namaSalat", null)
         if (nadaKustom != null) tvStatusNada.text = "Nada saat ini: Kustom dari HP"
 
         switchAktif.setOnCheckedChangeListener { _, isChecked ->
-            prefs.edit().putBoolean("aktif_$namaSalat", isChecked).apply()
-            if (isChecked) jadwalkanUlangAlarm()
+            // Simpan dengan nama menu dan nama kunci penjadwal
+            // supaya tidak ada jalur yang membaca nama lama.
+            prefs.edit()
+                .putBoolean("aktif_$namaSalat", isChecked)
+                .putBoolean("aktif_${LogikaSalatSunnah.namaKunci(namaSalat)}", isChecked)
+                .apply()
+            perbaruiLabelSaklar(isChecked)
+            jadwalkanUlangAlarm()
+            Toast.makeText(
+                this,
+                if (isChecked) "Pengingat $namaSalat aktif" else "Pengingat $namaSalat nonaktif",
+                Toast.LENGTH_SHORT
+            ).show()
         }
 
         spinnerPengingat.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
@@ -107,6 +124,12 @@ class PengingatSalatActivity : AppCompatActivity() {
             }
             ringtonePickerLauncher.launch(intent)
         }
+    }
+
+    private fun perbaruiLabelSaklar(aktif: Boolean) {
+        switchAktif.text = if (aktif) "Aktif" else "Nonaktif"
+        switchAktif.contentDescription =
+            "Aktifkan pengingat $namaSalat, ${if (aktif) "aktif" else "nonaktif"}"
     }
 
     private fun jadwalkanUlangAlarm() {

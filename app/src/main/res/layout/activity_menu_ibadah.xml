@@ -40,10 +40,11 @@
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Puasa Sunnah" android:textColor="#F8FAFC" android:textSize="18sp" android:textStyle="bold" android:layout_marginBottom="8dp"/>
 
             <Button android:id="@+id/btnPuasaSeninKamis" android:layout_width="match_parent" android:layout_height="48dp" android:layout_marginBottom="8dp" android:text="Puasa Senin &amp; Kamis" android:backgroundTint="#0EA5E9" />
+            <Button android:id="@+id/btnPuasaAyyamulBidh" android:layout_width="match_parent" android:layout_height="48dp" android:layout_marginBottom="8dp" android:text="Puasa Ayyamul Bidh" android:backgroundTint="#0EA5E9" />
             <Button android:id="@+id/btnPuasaRajab" android:layout_width="match_parent" android:layout_height="48dp" android:layout_marginBottom="8dp" android:text="Puasa Rajab" android:backgroundTint="#0EA5E9" />
             <Button android:id="@+id/btnPuasaSyaban" android:layout_width="match_parent" android:layout_height="48dp" android:layout_marginBottom="8dp" android:text="Puasa Sya'ban" android:backgroundTint="#0EA5E9" />
             <Button android:id="@+id/btnPuasaSyawal" android:layout_width="match_parent" android:layout_height="48dp" android:layout_marginBottom="8dp" android:text="Puasa Syawal (6 Hari)" android:backgroundTint="#0EA5E9" />
-            <Button android:id="@+id/btnPuasaDzulhijjah" android:layout_width="match_parent" android:layout_height="48dp" android:layout_marginBottom="8dp" android:text="Puasa Dzulhijjah (Arafah &amp; Tarwiyah)" android:backgroundTint="#0EA5E9" />
+            <Button android:id="@+id/btnPuasaDzulhijjah" android:layout_width="match_parent" android:layout_height="48dp" android:layout_marginBottom="8dp" android:text="Puasa Dzulhijjah" android:backgroundTint="#0EA5E9" />
             <Button android:id="@+id/btnPuasaMuharram" android:layout_width="match_parent" android:layout_height="48dp" android:layout_marginBottom="8dp" android:text="Puasa Muharram / Suro" android:backgroundTint="#0EA5E9" />
             <Button android:id="@+id/btnPuasaWeton" android:layout_width="match_parent" android:layout_height="48dp" android:layout_marginBottom="16dp" android:text="Puasa Weton (Sesuai Tanggal Lahir)" android:backgroundTint="#0EA5E9" />
 
