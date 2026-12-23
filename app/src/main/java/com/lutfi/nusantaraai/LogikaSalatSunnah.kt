@@ -92,7 +92,8 @@ object LogikaSalatSunnah {
      * nama kunci ("Dhuha"); bawaannya nonaktif.
      */
     fun bolehDiingatkan(namaSalat: String, aktif: Map<String, Boolean>): Boolean =
-        aktif[namaSalat] == true || aktif[namaKunci(namaSalat)] == true
+        aktif[namaSalat] == true || aktif[namaKunci(namaSalat)] == true ||
+            aktif["Salat ${namaKunci(namaSalat)}"] == true
 
     /** Keterangan waktu tiap salat sunnah untuk layar pengingat. */
     fun keteranganWaktu(namaSalat: String): String? = when (namaSalat) {
