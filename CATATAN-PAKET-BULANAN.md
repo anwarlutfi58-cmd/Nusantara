@@ -167,6 +167,28 @@ katalog PLA Store tidak diubah.
   13 Rajab 1448 H sehingga tinggal Ayyamul Bidh, bukan
   puasa Rajab lagi.
 
+### Menu Aktifkan/Nonaktifkan puasa dan sholat sunnah (perintah Bos 23 Des 2026)
+
+- Notifikasi Masuk Tanggal Hijriah Baru dihitung ulang saat
+  berbunyi dengan satu logika puasa yang sama, keterangan lama
+  dari alarm tidak terbawa; 15 Rajab hari Kamis keterangannya
+  "Puasa Kamis dan Ayyamul Bidh" tanpa Puasa Rajab, tidak
+  bertumpuk.
+- Tiap puasa (Senin Kamis berlaku semua, Ayyamul Bidh, Rajab,
+  Sya'ban, Syawal, Dzulhijjah, Muharram) dan tiap sholat sunnah
+  (Dhuha, Tahajud, Witir, Istikharah, Idul Fitri, Idul Adha)
+  ada menu Aktifkan/Nonaktifkan; pengingat hanya yang aktif.
+- Pilihan jumlah hari sesuai pemeriksaan hadis: Rajab 3 atau
+  10 (tidak ada hadis sahih khusus 3/10 Rajab, dinyatakan di
+  menu), Dzulhijjah 2 (Tarwiyah 8 + Arafah 9) atau 9 mulai
+  tanggal 1, Muharram 1 (Asyura) atau 2 (Tasu'a + Asyura),
+  Sya'ban 1-15.
+- APK uji satu paket lengkap semua sekalian diterbitkan
+  25 Des 2026 sebagai prerelease "APK Uji Paket Lengkap
+  Nusantara AI (25 Desember 2026)" untuk Bos unduh sendiri;
+  katalog PLA Store tidak diubah, rilis resmi tetap
+  1 Januari 2027.
+
 ## Saat paket diterbitkan
 
 1. Tanggal 1 Januari 2027: naikkan versi satu kali untuk

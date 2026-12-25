@@ -131,12 +131,12 @@ jobs:
             echo "::error::Sidik jari sertifikat BUKAN kunci PLA bersama. APK tidak diterbitkan."; exit 1; }
           VER=$(grep -oE 'versionName = "[^"]+"' app/build.gradle.kts | head -n 1 | cut -d'"' -f2)
           echo "VERSI=$VER" >> "$GITHUB_ENV"
-          cp "$APK" "Nusantara-AI-uji-puasa-aktif-nonaktif.apk"
-          ls -lh "Nusantara-AI-uji-puasa-aktif-nonaktif.apk"
+          cp "$APK" "Nusantara-AI-uji-paket-lengkap.apk"
+          ls -lh "Nusantara-AI-uji-paket-lengkap.apk"
 
       - name: Pindai token polos di APK (syarat rilis)
         run: |
-          APK="Nusantara-AI-uji-puasa-aktif-nonaktif.apk"
+          APK="Nusantara-AI-uji-paket-lengkap.apk"
           if unzip -p "$APK" | grep -aqE 'AIza[A-Za-z0-9_-]{30,}'; then
             echo "::error::Pola token Gemini polos ditemukan di APK. Rilis dihentikan."
             exit 1
@@ -146,36 +146,51 @@ jobs:
       - name: Simpan artefak APK
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: Nusantara-AI-uji-puasa-aktif-nonaktif
-          path: Nusantara-AI-uji-puasa-aktif-nonaktif.apk
+          name: Nusantara-AI-uji-paket-lengkap
+          path: Nusantara-AI-uji-paket-lengkap.apk
           retention-days: 30
 
       - name: Terbitkan prerelease uji (bukan rilis pengguna)
         uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
         with:
-          tag_name: uji-puasa-aktif-nonaktif-2026-12-23
-          name: APK Uji Puasa Aktif Nonaktif Nusantara AI (23 Desember 2026)
+          tag_name: uji-paket-lengkap-2026-12-25
+          name: APK Uji Paket Lengkap Nusantara AI (25 Desember 2026)
           prerelease: true
           generate_release_notes: false
           body: |
-            Ini APK UJI Nusantara AI untuk dicoba Bos sebelum terbit
-            resmi di PLA Store 1 Januari 2027. Belum terbit untuk
+            Ini APK UJI Nusantara AI satu paket lengkap semua
+            sekalian untuk dicoba Bos sebelum terbit resmi di
+            PLA Store 1 Januari 2027. Belum terbit untuk
             pengguna; katalog PLA Store tetap menawarkan v1.0.43.
 
-            Perbaikan 23 Desember 2026: notifikasi Masuk Tanggal
-            Hijriah Baru dihitung ulang saat berbunyi dengan satu
-            logika puasa yang sama, jadi keterangan lama dari alarm
-            versi sebelumnya tidak terbawa lagi. Besok 15 Rajab hari
-            Kamis keterangannya Puasa Kamis dan Ayyamul Bidh, tanpa
-            Puasa Rajab, tidak bertumpuk.
-
-            Tiap puasa dan sholat sunnah ada menu Aktifkan dan
-            Nonaktifkan; pengingat hanya untuk yang diaktifkan.
-            Senin Kamis berlaku untuk semua. Pilihan jumlah hari:
-            Rajab 3 atau 10 hari, Dzulhijjah 2 hari (Tarwiyah dan
-            Arafah) atau 9 hari mulai tanggal 1, Muharram 1 atau
-            2 hari. Pilihan tersimpan permanen.
+            Isi paket lengkapnya:
+            1. Pencarian per mode di kolom paling atas sebelum
+               tombol qari: per ayat bisa "ayat kursi" atau 001,
+               per surat 01, per juz 1 atau 2, ketuk hasil
+               langsung bunyi.
+            2. Favorit di sebelah tombol Kembali sesuai tempatnya
+               (audio teks surat dan ayat centang lalu Simpan,
+               per juz juz dan ayat, surat penuh hanya surat),
+               dan menu Favorit di Beranda sebelah Al-Qur'an
+               berisi Favorit Ayat, Favorit Surat, Favorit Juz.
+            3. Menu Terakhir Kali Didengar di Beranda, mode teks
+               dan mode audio terpisah, ketuk langsung lanjut
+               dari posisi terakhir.
+            4. Notifikasi puasa diperbaiki sesuai ketetapan:
+               tiap puasa hanya di masanya, Rajab berhenti
+               sesudah masa pilihannya, keterangan dihitung
+               ulang saat notifikasi berbunyi, tidak bertumpuk.
+            5. Menu Aktifkan dan Nonaktifkan untuk tiap puasa
+               dan sholat sunnah, Senin Kamis berlaku semua,
+               pilihan jumlah hari Rajab 3 atau 10, Dzulhijjah
+               2 atau 9, Muharram 1 atau 2 sesuai hadis.
+            6. Ramadan mengikuti pilihan Muhammadiyah KHGT atau
+               NU rukyat sidang isbat otomatis, tanpa isi manual.
+            7. Jadwal sholat sunnah sesuai waktu hadis dan ulama:
+               Dhuha, Tahajud sepertiga malam terakhir, Witir
+               sesudah Tahajud, Istikharah, salat Id pagi hari
+               raya sesuai pilihan ormas.
 
             Pasang menimpa langsung di atas Nusantara AI yang ada,
             data tetap. Ditandatangani kunci PLA yang sama.
-          files: Nusantara-AI-uji-puasa-aktif-nonaktif.apk
+          files: Nusantara-AI-uji-paket-lengkap.apk
