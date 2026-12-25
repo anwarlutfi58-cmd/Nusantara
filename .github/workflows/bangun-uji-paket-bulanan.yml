@@ -191,6 +191,12 @@ jobs:
                sesudah Tahajud, Istikharah, salat Id pagi hari
                raya sesuai pilihan ormas.
 
+            8. Notifikasi Masuk Tanggal Hijriah Baru tetap muncul
+               sesudah Maghrib memberi tahu tanggal berubah;
+               keterangan puasa hanya ada kalau puasanya
+               dinyalakan, yang dimatikan tidak disebut sama
+               sekali, alarm lama tidak membawa keterangan lama.
+
             Pasang menimpa langsung di atas Nusantara AI yang ada,
             data tetap. Ditandatangani kunci PLA yang sama.
           files: Nusantara-AI-uji-paket-lengkap.apk

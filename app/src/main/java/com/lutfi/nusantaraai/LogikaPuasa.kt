@@ -247,6 +247,27 @@ object LogikaPuasa {
      * "Puasa Kamis dan Ayyamul Bidh", bukan bertumpuk
      * "Puasa Kamis, Puasa Ayyamul Bidh, Puasa Rajab".
      */
+    /**
+     * Teks notifikasi Masuk Tanggal Hijriah Baru. Aturan Bos
+     * 25 Des 2026: notifikasi ini memberi tahu tanggal sudah
+     * berubah, jadi selalu tampil; keterangan puasa hanya
+     * ditambahkan bila puasanya dicentang/dinyalakan, yang
+     * nonaktif tidak disebut sama sekali, karena sebagian
+     * orang puasa sunnah sebagian tidak. Daftar yang masuk
+     * sudah tersaring Aktifkan/Nonaktifkan di daftarPuasaBesok.
+     * Mengembalikan pasangan (teks pendek, teks panjang).
+     */
+    fun teksNotifHijriah(tanggalHijriah: String, daftarPuasaAktif: List<String>): Pair<String, String> {
+        val info = keteranganPuasa(daftarPuasaAktif)
+        return if (info.isEmpty()) {
+            "Besok $tanggalHijriah" to
+                "Besok masuk tanggal $tanggalHijriah."
+        } else {
+            "Besok $tanggalHijriah — $info" to
+                "Besok $tanggalHijriah.\n\nDisunnahkan puasa:\n$info"
+        }
+    }
+
     fun keteranganPuasa(daftar: List<String>): String {
         val bersih = daftar.distinct()
         if (bersih.isEmpty()) return ""

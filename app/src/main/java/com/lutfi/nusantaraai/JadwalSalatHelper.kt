@@ -161,12 +161,16 @@ class JadwalSalatHelper(private val context: Context) {
             }
 
             // 3. Jadwalkan Notifikasi Hijriah (20 Menit setelah Maghrib)
-            val besokCal = (tanggal.clone() as Calendar).apply { add(Calendar.DAY_OF_MONTH, 1) }
-            val infoPuasaBesok = cekPuasaSunnahBesok(besokCal)
-            
-            if (infoPuasaBesok.isNotEmpty() && dayOffset < 7) {
+            // Selalu dijadwalkan tiap hari: notifikasi ini memberi
+            // tahu tanggal Hijriah sudah berubah. Keterangan puasa
+            // di dalamnya hanya untuk puasa yang dinyalakan dan
+            // dihitung ulang saat berbunyi di AlarmReceiver, jadi
+            // mematikan puasa benar-benar menghilangkan keterangan
+            // puasanya tanpa menghilangkan pemberitahuan tanggal.
+            // Kode permintaan yang sama menimpa alarm lama.
+            if (dayOffset < 7) {
                 val waktuNotifHijriah = prayerTimes.maghrib.time + (20 * 60 * 1000L)
-                setAlarm(alarmManager, waktuNotifHijriah, infoPuasaBesok, 5000 + dayOffset, "HIJRI_NOTIF")
+                setAlarm(alarmManager, waktuNotifHijriah, "Tanggal Hijriah", 5000 + dayOffset, "HIJRI_NOTIF")
             }
         }
     }

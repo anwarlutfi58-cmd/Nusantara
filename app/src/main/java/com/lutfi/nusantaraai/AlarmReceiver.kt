@@ -68,7 +68,7 @@ class AlarmReceiver : BroadcastReceiver() {
     private fun tampilkanNotifHijriah(context: Context) {
         val channelId = "hijriah_channel"
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val channel = NotificationChannel(channelId, "Info Puasa Sunnah", NotificationManager.IMPORTANCE_DEFAULT)
+            val channel = NotificationChannel(channelId, "Info Tanggal Hijriah", NotificationManager.IMPORTANCE_DEFAULT)
             val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
             manager.createNotificationChannel(channel)
         }
@@ -104,21 +104,24 @@ class AlarmReceiver : BroadcastReceiver() {
         val tanggalHijriah = "$hHari ${namaBulan.getOrElse(hBulanIndex) { "Bulan" }} $hTahun H"
 
         // Satu sumber logika puasa yang sama dengan menu dan
-        // penjadwal, mengikuti Aktifkan/Nonaktifkan dan pilihan
-        // jumlah hari pengguna. Kosong berarti tidak ada
-        // notifikasi puasa sama sekali.
-        val infoPuasa = LogikaPuasa.keteranganPuasa(
-            LogikaPuasa.daftarPuasaBesok(
-                hBulanIndex, hHari, cal.get(java.util.Calendar.DAY_OF_WEEK),
-                PilihanIbadah.pilihanPuasa(context)
-            )
+        // penjadwal, dihitung ulang saat berbunyi mengikuti
+        // Aktifkan/Nonaktifkan terbaru dan pilihan jumlah hari
+        // pengguna, jadi alarm lama tidak membawa keterangan
+        // puasa yang sudah dimatikan. Aturan Bos 25 Des 2026:
+        // notifikasi tanggal Hijriah selalu tampil memberi tahu
+        // tanggal berubah; keterangan puasa hanya bila puasanya
+        // dinyalakan, yang nonaktif tidak disebut sama sekali.
+        val daftarAktif = LogikaPuasa.daftarPuasaBesok(
+            hBulanIndex, hHari, cal.get(java.util.Calendar.DAY_OF_WEEK),
+            PilihanIbadah.pilihanPuasa(context)
         )
-        if (infoPuasa.isEmpty()) return
+        val (teksPendek, teksPanjang) =
+            LogikaPuasa.teksNotifHijriah(tanggalHijriah, daftarAktif)
 
         val notification = NotificationCompat.Builder(context, channelId)
             .setContentTitle("🌙 Masuk Tanggal Hijriah Baru")
-            .setContentText("Besok $tanggalHijriah — $infoPuasa")
-            .setStyle(NotificationCompat.BigTextStyle().bigText("Besok $tanggalHijriah.\n\nDisunnahkan puasa:\n$infoPuasa"))
+            .setContentText(teksPendek)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(teksPanjang))
             .setSmallIcon(android.R.drawable.ic_dialog_info)
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setAutoCancel(true)

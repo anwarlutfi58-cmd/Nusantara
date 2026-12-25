@@ -285,4 +285,56 @@ class PuasaSalatSunnahTest {
         assertTrue(LogikaSalatSunnah.dalamWaktuSalatId(syuruq, dzuhur, LogikaSalatSunnah.waktuSalatId(syuruq)))
         assertFalse(LogikaSalatSunnah.dalamWaktuSalatId(syuruq, dzuhur, dzuhur))
     }
+
+    @Test
+    fun notifHijriahTanggalSelaluTampilPuasaHanyaYangAktif() {
+        // Aturan Bos 25 Des 2026: notifikasi Masuk Tanggal
+        // Hijriah Baru memberi tahu tanggal berubah, keterangan
+        // puasa hanya kalau dicentang/dinyalakan.
+        // Semua puasa nonaktif, besok Kamis 15 Rajab: daftar
+        // kosong, teks hanya menyebut tanggal, tanpa kata puasa.
+        val semuaMati = LogikaPuasa.PilihanPuasa(
+            aktifSeninKamis = false, aktifAyyamulBidh = false,
+            aktifRajab = false
+        )
+        val daftarMati = LogikaPuasa.daftarPuasaBesok(6, 15, 5, semuaMati)
+        assertTrue(daftarMati.isEmpty())
+        val (pendekMati, panjangMati) =
+            LogikaPuasa.teksNotifHijriah("15 Rajab 1448 H", daftarMati)
+        assertEquals("Besok 15 Rajab 1448 H", pendekMati)
+        assertTrue(panjangMati.contains("15 Rajab 1448 H"))
+        assertFalse(panjangMati.contains("puasa", ignoreCase = true))
+
+        // Alarm lama berbunyi sesudah puasa dimatikan: keterangan
+        // dihitung ulang dari pilihan terbaru, jadi puasa yang
+        // dimatikan tidak disebut walau alarmnya terjadwal saat
+        // masih aktif. Rajab dimatikan, Senin Kamis aktif, besok
+        // Kamis 5 Rajab: hanya Puasa Kamis, tanpa Puasa Rajab.
+        val rajabMati = LogikaPuasa.PilihanPuasa(
+            aktifSeninKamis = true, aktifRajab = false
+        )
+        val daftarSebagian = LogikaPuasa.daftarPuasaBesok(6, 5, 5, rajabMati)
+        assertEquals(listOf("Puasa Kamis"), daftarSebagian)
+        val (pendekSebagian, panjangSebagian) =
+            LogikaPuasa.teksNotifHijriah("5 Rajab 1448 H", daftarSebagian)
+        assertTrue(pendekSebagian.contains("Puasa Kamis"))
+        assertFalse(panjangSebagian.contains("Rajab 1448 H.\n\nDisunnahkan puasa:\nPuasa Rajab"))
+        assertFalse(LogikaPuasa.keteranganPuasa(daftarSebagian).contains("Puasa Rajab"))
+
+        // Puasa dinyalakan: keterangan puasanya ada di notifikasi
+        // tanggal. Kamis 15 Rajab, Senin Kamis dan Ayyamul Bidh
+        // aktif, Rajab nonaktif: "Puasa Kamis dan Ayyamul Bidh".
+        val aktif = LogikaPuasa.PilihanPuasa(
+            aktifSeninKamis = true, aktifAyyamulBidh = true,
+            aktifRajab = false
+        )
+        val daftarAktif = LogikaPuasa.daftarPuasaBesok(6, 15, 5, aktif)
+        val (pendekAktif, panjangAktif) =
+            LogikaPuasa.teksNotifHijriah("15 Rajab 1448 H", daftarAktif)
+        assertEquals(
+            "Besok 15 Rajab 1448 H — Puasa Kamis dan Ayyamul Bidh",
+            pendekAktif
+        )
+        assertTrue(panjangAktif.contains("Disunnahkan puasa:"))
+    }
 }

@@ -188,6 +188,12 @@ katalog PLA Store tidak diubah.
   Nusantara AI (25 Desember 2026)" untuk Bos unduh sendiri;
   katalog PLA Store tidak diubah, rilis resmi tetap
   1 Januari 2027.
+- Aturan Bos 25 Des 2026: notifikasi Masuk Tanggal Hijriah
+  Baru selalu tampil sesudah Maghrib memberi tahu tanggal
+  berubah; keterangan puasa hanya bila puasanya
+  dicentang/dinyalakan, yang nonaktif tidak disebut sama
+  sekali. Keterangan dihitung ulang saat berbunyi dari
+  pilihan terbaru, alarm lama tertimpa jadwal baru.
 
 ## Saat paket diterbitkan
 
