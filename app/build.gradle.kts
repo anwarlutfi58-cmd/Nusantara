@@ -64,6 +64,7 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3")
     implementation("com.batoulapps.adhan:adhan:1.2.1")
     implementation("com.google.android.gms:play-services-location:21.0.1")
+    implementation("androidx.media:media:1.7.0")
     implementation("androidx.work:work-runtime-ktx:2.9.0")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")
