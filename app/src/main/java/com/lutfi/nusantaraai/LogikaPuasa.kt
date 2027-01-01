@@ -247,6 +247,75 @@ object LogikaPuasa {
      * "Puasa Kamis dan Ayyamul Bidh", bukan bertumpuk
      * "Puasa Kamis, Puasa Ayyamul Bidh, Puasa Rajab".
      */
+    val namaBulanHijriah: List<String> = listOf(
+        "Muharram", "Safar", "Rabiul Awal", "Rabiul Akhir",
+        "Jumadil Awal", "Jumadil Akhir", "Rajab", "Sya'ban",
+        "Ramadhan", "Syawal", "Dzulqa'dah", "Dzulhijjah"
+    )
+
+    /** Format tanggal Hijriah satu-satunya: "10 Rajab 1448 H". */
+    fun formatTanggalHijriah(tanggal: TanggalHijriah): String =
+        "${tanggal.hari} ${namaBulanHijriah.getOrElse(tanggal.bulanIndex) { "Bulan" }} ${tanggal.tahun} H"
+
+    /**
+     * Tanggal yang berlaku di Beranda dan notifikasi, satu
+     * sumber hitung yang sama. Aturan Bos sejak awal: tanggal
+     * Hijriah dan tanggal Jawa berubah sesudah azan Maghrib,
+     * bukan tengah malam; yang berubah tengah malam hanya
+     * tanggal Masehi. Jadi sebelum Maghrib tanggalnya masih
+     * tanggal hari ini, sesudah Maghrib sudah tanggal baru
+     * (hari Masehi berikutnya), dan tanggal sesudah Maghrib
+     * itu sama persis dengan tanggal pada notifikasi
+     * "Telah masuk tanggal Hijriah ...".
+     * [cadanganHijriah] hanya dipakai di luar jangkauan tabel
+     * ketetapan (perkiraan Umm al-Qura dari pemanggil, dihitung
+     * pada tanggal efektif yang sama), sama seperti notifikasi.
+     */
+    data class TanggalBeranda(
+        val hijriah: TanggalHijriah,
+        val pasaran: String,
+        val hariJawa: Int,
+        val bulanJawa: String,
+        val tahunJawa: Int,
+        val windu: String
+    ) {
+        val teksHijriah: String get() = formatTanggalHijriah(hijriah)
+        val teksJawa: String get() = "$hariJawa $bulanJawa $tahunJawa $windu"
+    }
+
+    fun tanggalBeranda(
+        ormas: String,
+        hariEpochHariIni: Long,
+        sudahMaghrib: Boolean,
+        cadanganHijriah: TanggalHijriah? = null
+    ): TanggalBeranda? {
+        val hariEfektif = hariEpochHariIni + if (sudahMaghrib) 1 else 0
+        val hijriah = tanggalHijriah(ormas, hariEfektif) ?: cadanganHijriah ?: return null
+        // Pasaran mengikuti tanggal efektif yang sama: sesudah
+        // Maghrib pasaran hari berikutnya, sebelum Maghrib
+        // pasaran hari ini. JD = hari epoch + 2440588.
+        val pasaran = listOf("Legi", "Pahing", "Pon", "Wage", "Kliwon")[
+            Math.floorMod(hariEfektif + 2440588L, 5L).toInt()
+        ]
+        val bulanJawa = listOf(
+            "Sura", "Sapar", "Mulud", "Bakda Mulud", "Jumadil Awal",
+            "Jumadil Akhir", "Rejeb", "Ruwah", "Pasa", "Sawal",
+            "Sela", "Besar"
+        ).getOrElse(hijriah.bulanIndex) { "Bulan" }
+        val tahunJawa = hijriah.tahun + 512
+        val windu = listOf(
+            "Alip", "Ehe", "Jimawal", "Je", "Dal", "Be", "Wawu", "Jimakir"
+        )[Math.floorMod(tahunJawa - 1, 8)]
+        return TanggalBeranda(
+            hijriah = hijriah,
+            pasaran = pasaran,
+            hariJawa = hijriah.hari,
+            bulanJawa = bulanJawa,
+            tahunJawa = tahunJawa,
+            windu = windu
+        )
+    }
+
     /**
      * Teks notifikasi Masuk Tanggal Hijriah Baru. Aturan Bos
      * 25 Des 2026: notifikasi ini memberi tahu tanggal sudah
@@ -255,16 +324,21 @@ object LogikaPuasa {
      * nonaktif tidak disebut sama sekali, karena sebagian
      * orang puasa sunnah sebagian tidak. Daftar yang masuk
      * sudah tersaring Aktifkan/Nonaktifkan di daftarPuasaBesok.
+     * Notifikasi ini berbunyi sesudah Maghrib, saat tanggal
+     * Hijriah sudah berganti, jadi bunyinya "Telah masuk
+     * tanggal Hijriah ...", bukan "Besok ..." (Bos 1 Jan 2027:
+     * contohnya "Telah masuk tanggal Hijriah 10 Rajab"; bila
+     * tidak ada puasa yang dinyalakan, kalimat itu saja).
      * Mengembalikan pasangan (teks pendek, teks panjang).
      */
     fun teksNotifHijriah(tanggalHijriah: String, daftarPuasaAktif: List<String>): Pair<String, String> {
         val info = keteranganPuasa(daftarPuasaAktif)
         return if (info.isEmpty()) {
-            "Besok $tanggalHijriah" to
-                "Besok masuk tanggal $tanggalHijriah."
+            "Telah masuk tanggal Hijriah $tanggalHijriah" to
+                "Telah masuk tanggal Hijriah $tanggalHijriah."
         } else {
-            "Besok $tanggalHijriah — $info" to
-                "Besok $tanggalHijriah.\n\nDisunnahkan puasa:\n$info"
+            "Telah masuk tanggal Hijriah $tanggalHijriah — $info" to
+                "Telah masuk tanggal Hijriah $tanggalHijriah.\n\nDisunnahkan puasa:\n$info"
         }
     }
 

@@ -98,10 +98,11 @@ class AlarmReceiver : BroadcastReceiver() {
         }
         val hHari = hijriah.hari
         val hBulanIndex = hijriah.bulanIndex
-        val hTahun = hijriah.tahun
         
-        val namaBulan = arrayOf("Muharram", "Safar", "Rabiul Awal", "Rabiul Akhir", "Jumadil Awal", "Jumadil Akhir", "Rajab", "Sya'ban", "Ramadhan", "Syawal", "Dzulqa'dah", "Dzulhijjah")
-        val tanggalHijriah = "$hHari ${namaBulan.getOrElse(hBulanIndex) { "Bulan" }} $hTahun H"
+        // Format satu sumber dengan Beranda, dan tanggalnya
+        // tanggal yang telah masuk sesudah Maghrib ini, sama
+        // persis dengan tanggal Hijriah di Beranda.
+        val tanggalHijriah = LogikaPuasa.formatTanggalHijriah(hijriah)
 
         // Satu sumber logika puasa yang sama dengan menu dan
         // penjadwal, dihitung ulang saat berbunyi mengikuti

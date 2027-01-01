@@ -301,7 +301,7 @@ class PuasaSalatSunnahTest {
         assertTrue(daftarMati.isEmpty())
         val (pendekMati, panjangMati) =
             LogikaPuasa.teksNotifHijriah("15 Rajab 1448 H", daftarMati)
-        assertEquals("Besok 15 Rajab 1448 H", pendekMati)
+        assertEquals("Telah masuk tanggal Hijriah 15 Rajab 1448 H", pendekMati)
         assertTrue(panjangMati.contains("15 Rajab 1448 H"))
         assertFalse(panjangMati.contains("puasa", ignoreCase = true))
 
@@ -332,9 +332,80 @@ class PuasaSalatSunnahTest {
         val (pendekAktif, panjangAktif) =
             LogikaPuasa.teksNotifHijriah("15 Rajab 1448 H", daftarAktif)
         assertEquals(
-            "Besok 15 Rajab 1448 H — Puasa Kamis dan Ayyamul Bidh",
+            "Telah masuk tanggal Hijriah 15 Rajab 1448 H — Puasa Kamis dan Ayyamul Bidh",
             pendekAktif
         )
         assertTrue(panjangAktif.contains("Disunnahkan puasa:"))
+        assertFalse(pendekAktif.contains("Besok"))
+        assertFalse(panjangAktif.contains("Besok"))
+    }
+
+    @Test
+    fun berandaDanNotifSamaPersisSesudahMaghrib() {
+        // Aturan Bos sejak awal (ditegaskan 1 Jan 2027):
+        // tanggal Hijriah dan Jawa berubah sesudah azan
+        // Maghrib, bukan tengah malam; Masehi saja yang
+        // tengah malam. Contoh Bos: "Telah masuk tanggal
+        // Hijriah 10 Rajab". 1 Rajab 1448 H = 10 Des 2026,
+        // jadi 18 Des 2026 sebelum Maghrib masih 9 Rajab,
+        // sesudah Maghrib sudah masuk 10 Rajab.
+        val epoch18Des = LogikaPuasa.hariEpoch(2026, 12, 18)
+
+        // Sebelum Maghrib: Beranda tanggal lama.
+        val sebelum = LogikaPuasa.tanggalBeranda("NU", epoch18Des, sudahMaghrib = false)!!
+        assertEquals("9 Rajab 1448 H", sebelum.teksHijriah)
+        assertEquals("9 Rejeb 1960 Jimakir", sebelum.teksJawa)
+        assertEquals("Wage", sebelum.pasaran)
+
+        // Sesudah Maghrib: Beranda tanggal baru, Hijriah dan
+        // Jawa sama-sama sudah berganti.
+        val sesudah = LogikaPuasa.tanggalBeranda("NU", epoch18Des, sudahMaghrib = true)!!
+        assertEquals("10 Rajab 1448 H", sesudah.teksHijriah)
+        assertEquals("10 Rejeb 1960 Jimakir", sesudah.teksJawa)
+        assertEquals("Kliwon", sesudah.pasaran)
+
+        // Tanggal notifikasi sama persis dengan Beranda
+        // sesudah Maghrib, bunyinya "Telah masuk ...", dan
+        // tanpa puasa dinyalakan kalimat itu saja.
+        val semuaMati = LogikaPuasa.PilihanPuasa(
+            aktifSeninKamis = false, aktifAyyamulBidh = false,
+            aktifRajab = false
+        )
+        val daftarMati = LogikaPuasa.daftarPuasaBesok(
+            sesudah.hijriah.bulanIndex, sesudah.hijriah.hari, 7, semuaMati
+        )
+        assertTrue(daftarMati.isEmpty())
+        val (pendekMati, panjangMati) =
+            LogikaPuasa.teksNotifHijriah(sesudah.teksHijriah, daftarMati)
+        assertEquals("Telah masuk tanggal Hijriah 10 Rajab 1448 H", pendekMati)
+        assertEquals("Telah masuk tanggal Hijriah 10 Rajab 1448 H.", panjangMati)
+        assertFalse(pendekMati.contains("Besok"))
+        assertFalse(panjangMati.contains("puasa", ignoreCase = true))
+
+        // Puasa Rajab dinyalakan (10 hari): keterangan puasa
+        // tanggal yang telah masuk menyusul, tanpa "besok".
+        // Puasa Rajab dimatikan: tidak disebut sama sekali.
+        val rajabAktif = LogikaPuasa.PilihanPuasa(
+            aktifSeninKamis = false, aktifAyyamulBidh = false,
+            aktifRajab = true, hariRajab = 10
+        )
+        val daftarAktif = LogikaPuasa.daftarPuasaBesok(
+            sesudah.hijriah.bulanIndex, sesudah.hijriah.hari, 7, rajabAktif
+        )
+        assertEquals(listOf("Puasa Rajab"), daftarAktif)
+        val (pendekAktif, panjangAktif) =
+            LogikaPuasa.teksNotifHijriah(sesudah.teksHijriah, daftarAktif)
+        assertEquals(
+            "Telah masuk tanggal Hijriah 10 Rajab 1448 H — Puasa Rajab",
+            pendekAktif
+        )
+        assertTrue(panjangAktif.contains("Disunnahkan puasa:\nPuasa Rajab"))
+        assertFalse(panjangAktif.contains("Besok"))
+
+        // Pilihan Muhammadiyah tanggalnya sama pada contoh ini.
+        val sesudahMuhammadiyah =
+            LogikaPuasa.tanggalBeranda("Muhammadiyah", epoch18Des, sudahMaghrib = true)!!
+        assertEquals(sesudah.teksHijriah, sesudahMuhammadiyah.teksHijriah)
+        assertEquals(sesudah.teksJawa, sesudahMuhammadiyah.teksJawa)
     }
 }
