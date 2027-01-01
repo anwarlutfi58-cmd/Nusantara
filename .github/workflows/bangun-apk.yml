@@ -165,10 +165,9 @@ jobs:
           body: |
             Nusantara AI v${{ env.VERSI }}
 
-            Nusantara AI update kali ini: AI langsung bisa dipakai
-            tanpa mengisi token, memakai token bawaan berurutan
-            (bila satu kena kuota, lanjut berikutnya). Model AI
-            diperbarui ke model yang terbukti hidup. Kunci API
-            sendiri di Pengaturan API tetap bisa dipakai dan
-            didahulukan.
+            Nusantara AI update kali ini: pencarian Al-Qur'an sendiri-sendiri tiap mode, letaknya sebelum tombol qari. Per ayat bisa menulis ayat kursi atau 001, per surat menulis nama surat atau 01, per juz menulis nomor juz. Ketuk hasil pencarian langsung bunyi.
+
+            Tombol Favorit ada di sebelah tombol Kembali sesuai tempatnya, menu Favorit di Beranda sebelah menu Al-Qur'an, dan menu Terakhir Kali Didengar/Dibaca dengan mode teks dan mode audio terpisah, bisa dilanjutkan langsung dari posisi terakhir.
+
+            Notifikasi puasa diperbaiki sesuai masanya: Rajab tanggal 1 sampai 10, Sya'ban 1 sampai 15, Syawal 6 hari, Tasu'a dan Asyura, Tarwiyah dan Arafah, Ayyamul Bidh, Senin Kamis, dan tidak ada keterangan puasa pada hari haram puasa. Tiap puasa dan sholat sunnah ada menu Aktifkan/Nonaktifkan. Notifikasi masuk tanggal Hijriah baru selalu memberi tahu tanggal berubah, keterangan puasanya hanya yang dinyalakan. Ramadan mengikuti pilihan Muhammadiyah dengan KHGT atau NU dengan rukyat dan sidang isbat Kemenag, tanpa isi manual. Jadwal sholat sunnah Dhuha, Tahajud, Witir, Istikharah, dan salat Id disesuaikan dengan waktu menurut hadis dan ulama terdahulu.
           files: Nusantara-AI-v${{ env.VERSI }}.apk
