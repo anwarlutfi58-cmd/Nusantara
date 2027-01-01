@@ -27,7 +27,7 @@ class PengingatRamadanActivity : AppCompatActivity() {
     private lateinit var tvStatusNada: TextView
     private lateinit var switchAktif: Switch
 
-    private val listMazhab = arrayOf("NU / Pemerintah (Rukyat dan Sidang Isbat)", "Muhammadiyah (Hisab KHGT)")
+    private val listMazhab = arrayOf("Nahdlatul Ulama (NU)", "Muhammadiyah")
     private val listWaktuSahur = arrayOf("2 Jam Sebelum Imsak", "1 Jam Sebelum Imsak", "90 Menit Sebelum Imsak", "30 Menit Sebelum Imsak")
     private val listMenit = intArrayOf(120, 60, 90, 30)
 
@@ -57,8 +57,11 @@ class PengingatRamadanActivity : AppCompatActivity() {
         switchAktif = findViewById(R.id.switchAktifRamadan)
 
         spinnerMazhab.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, listMazhab)
+        // Satu pilihan yang sama dengan Pengaturan Kalender
+        // (kunci ramadan_mazhab): menentukan semua tanggal
+        // Hijriah aplikasi, bukan hanya awal Ramadan.
         spinnerMazhab.contentDescription =
-            "Pilihan penentuan awal Ramadan, NU Pemerintah atau Muhammadiyah. Tanggal menyesuaikan sendiri, tidak perlu mengisi manual."
+            "Ketetapan tanggal Hijriah: Nahdlatul Ulama atau Muhammadiyah. Pilihan ini menentukan semua tanggal Hijriah di aplikasi, termasuk awal Ramadan. Tanggal menyesuaikan sendiri, tidak perlu mengisi manual."
         spinnerWaktuSahur.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, listWaktuSahur)
 
         val prefs = getSharedPreferences("AppSettings", Context.MODE_PRIVATE)
@@ -109,9 +112,9 @@ class PengingatRamadanActivity : AppCompatActivity() {
 
         tvInfoRamadan.text = buildString {
             append("🌙 Ramadan ${info.tahunHijriah} H:\n\n")
-            append("• NU/Pemerintah (rukyat dan sidang isbat):\n  Mulai ${infoNU.tanggalMasehi}, ${infoNU.durasiHari} hari\n\n")
+            append("• Nahdlatul Ulama (rukyat LF PBNU dan sidang isbat):\n  Mulai ${infoNU.tanggalMasehi}, ${infoNU.durasiHari} hari\n\n")
             append("• Muhammadiyah (hisab KHGT):\n  Mulai ${infoMuh.tanggalMasehi}, ${infoMuh.durasiHari} hari\n\n")
-            append("📌 Pilihan dipakai: ${if (mazhab == "NU") "NU/Pemerintah" else "Muhammadiyah"}\n")
+            append("📌 Pilihan dipakai: ${if (mazhab == "NU") "Nahdlatul Ulama" else "Muhammadiyah"}\n")
             append("Tanggal mulai: ${info.tanggalMasehi}. Tanggal menyesuaikan sendiri mengikuti pilihan, tidak perlu mengisi manual.")
         }
 
@@ -159,6 +162,15 @@ class PengingatRamadanActivity : AppCompatActivity() {
             batalkanSemuaAlarmRamadan()
             Toast.makeText(this, "Pengingat Ramadan dimatikan", Toast.LENGTH_SHORT).show()
         }
+
+        // Pilihan ketetapan menentukan semua tanggal
+        // Hijriah: alarm 7 hari termasuk notifikasi
+        // "Telah masuk tanggal Hijriah ..." dijadwalkan
+        // ulang sekarang, kode permintaan sama menimpa
+        // alarm lama, isi dihitung ulang saat berbunyi.
+        val lat = prefs.getString("saved_lat", "-7.2504")!!.toDouble()
+        val lng = prefs.getString("saved_lng", "112.7688")!!.toDouble()
+        JadwalSalatHelper(this).jadwalkanAlarm7Hari(lat, lng)
 
         perbaruiTampilan()
     }

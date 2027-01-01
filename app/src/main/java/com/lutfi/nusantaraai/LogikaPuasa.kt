@@ -19,15 +19,23 @@ package com.lutfi.nusantaraai
  *   1 Syawal 20 Mar 2026) dan putusan Tarjih KHGT 1448 H
  *   (1 Ramadan 8 Feb 2027, 1 Syawal 9 Mar 2027), kalender KHGT
  *   1449 H (1 Ramadan 28 Jan 2028, 1 Syawal 26 Feb 2028).
- * - NU/Pemerintah: hasil sidang isbat Kemenag 1447 H
- *   (1 Ramadan 19 Feb 2026, 1 Syawal 21 Mar 2026) dan Kalender
- *   Hijriah Indonesia terbitan Kemenag 2027 (1 Rajab 1448 H
- *   10 Des 2026, 1 Sya'ban 9 Jan 2027, 1 Ramadan 8 Feb 2027,
- *   1 Syawal 10 Mar 2027, 1 Dzulhijjah 8 Mei 2027). Tanggal NU
- *   sesudah sidang isbat adalah ketetapan resmi; tanggal
- *   kalender Kemenag sebelum sidang isbat adalah acuan hisab
- *   pemerintah dan bisa bergeser oleh hasil rukyat, karena itu
- *   tabel ini diperbarui pada paket update bulanan.
+ * - NU: ketetapan Lembaga Falakiyah PBNU dan sidang isbat
+ *   Kemenag. 1447 H: 1 Ramadan 19 Feb 2026, 1 Syawal 21 Mar
+ *   2026, 1 Dzulhijjah 18 Mei 2026 (isbat/ikhbar PBNU).
+ *   1448 H: 1 Muharram 17 Jun 2026 (LF PBNU, istikmal,
+ *   berbeda dari Kemenag/KHGT 16 Jun), 1 Rajab 11 Des 2026
+ *   (Pengumuman LF PBNU Nomor
+ *   169/PB.08/A.II.11.13/13/12/2026, istikmal, berbeda dari
+ *   Kemenag/KHGT 10 Des). Tanggal NU sesudah ketetapan LF
+ *   PBNU/sidang isbat adalah ketetapan resmi. 1 Sya'ban
+ *   9 Jan 2027, 1 Ramadan 8 Feb 2027, 1 Syawal 10 Mar 2027
+ *   dan 1 Dzulhijjah 8 Mei 2027 masih acuan Kalender Hijriah
+ *   Indonesia Kemenag/Almanak NU sebelum rukyat dan sidang
+ *   isbat, bisa bergeser; tabel diperbarui pada paket update
+ *   bulanan. Pilihan Muhammadiyah/NU di Pengaturan (Bos
+ *   1 Jan 2027) menentukan semua tanggal Hijriah aplikasi,
+ *   karena ketetapan yang beredar memang bisa berbeda juga
+ *   di bulan biasa, bukan hanya Ramadan dan hari raya.
  * Di luar jangkauan tabel, aplikasi memakai kalender Umm al-Qura
  * sebagai perkiraan dan tidak mengarang tanggal ketetapan.
  */
@@ -103,9 +111,9 @@ object LogikaPuasa {
         AwalBulan("NU", 1447, 11, 2026, 5, 18),
         // 1448 H.
         AwalBulan("Muhammadiyah", 1448, 0, 2026, 6, 16),
-        AwalBulan("NU", 1448, 0, 2026, 6, 16),
+        AwalBulan("NU", 1448, 0, 2026, 6, 17),
         AwalBulan("Muhammadiyah", 1448, 6, 2026, 12, 10),
-        AwalBulan("NU", 1448, 6, 2026, 12, 10),
+        AwalBulan("NU", 1448, 6, 2026, 12, 11),
         AwalBulan("Muhammadiyah", 1448, 7, 2027, 1, 9),
         AwalBulan("NU", 1448, 7, 2027, 1, 9),
         AwalBulan("Muhammadiyah", 1448, 8, 2027, 2, 8),
